@@ -12,7 +12,7 @@ export type PanelNavIcon =
   | "home" | "garments" | "add" | "reservations" | "store" | "live"
   | "sellers" | "buyers" | "couriers" | "allGarments" | "support" | "rates"
   | "requests" | "route" | "profile" | "ratings" | "messages"
-  | "verify" | "eye" | "bag" | "heart" | "bell" | "signOut";
+  | "verify" | "eye" | "bag" | "heart" | "bell" | "signOut" | "quality";
 
 export type PanelNavItem = {
   label: string;
@@ -23,6 +23,8 @@ export type PanelNavItem = {
   badge?: { count: number; label: string };
   // Not a page: "Ver como cliente" switches how the store is drawn (a server action).
   action?: "view-as-buyer";
+  // Lives outside the store: opens in a new tab and is never the active page.
+  external?: boolean;
 };
 
 // A group with `note` shows only that sentence: the activity is waiting or stopped.
@@ -60,6 +62,9 @@ export const ADMIN_NAV_GROUP: PanelNavGroup = {
     { label: "Tarifas de envío", icon: "rates", href: "/panel/admin/tarifas-envio" },
     { label: "Todas las prendas", icon: "allGarments", href: "/panel/admin/prendas" },
     { label: "Soporte", icon: "support", href: "/panel/admin/soporte" },
+    // The production smoke's quality panel lives on GitHub Pages, not in the store, so shoppers
+    // never see a red test run (docs/superpowers/specs/2026-11-28-panel-calidad-smoke-design.md).
+    { label: "Calidad", icon: "quality", href: "https://juanmacias05.github.io/closets-monterrey/", external: true },
     { label: "Ver como cliente", icon: "eye", href: null, action: "view-as-buyer" },
   ],
 };

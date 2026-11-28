@@ -64,6 +64,11 @@ const PATHS: Record<PanelNavIcon | "menu" | "close" | "collapse" | "expand" | "c
     </>
   ),
   support: <path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.6L3 21l1.9-5.4A8.5 8.5 0 1 1 21 11.5z" />,
+  quality: (
+    <>
+      <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+    </>
+  ),
   rates: (
     <>
       <path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9z" />

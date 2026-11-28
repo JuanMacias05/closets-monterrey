@@ -34,6 +34,14 @@ export function MenuItem({ item, active, onNavigate }: { item: PanelNavItem; act
       </span>
     );
   }
+  if (item.external) {
+    return (
+      <a href={item.href} target="_blank" rel="noopener noreferrer" onClick={onNavigate} className={`${row} border-l-[3px] border-transparent text-stone-700 transition-colors hover:bg-stone-100 hover:text-stone-900 motion-reduce:transition-none`}>
+        {content}
+        <span className="sr-only"> (se abre en otra pestaña)</span>
+      </a>
+    );
+  }
   return (
     <Link
       href={item.href}

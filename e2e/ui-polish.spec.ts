@@ -70,6 +70,9 @@ test("an admin opens the panel from the green bar and can view the store as a bu
   await expect(menu.getByText("Tu bazar", { exact: true })).toBeVisible();
   await expect(menu.getByRole("link", { name: "Soporte" })).toHaveAttribute("href", "/panel/admin/soporte");
   await expect(menu.getByRole("link", { name: "Inicio" })).toHaveAttribute("aria-current", "page");
+  const quality = menu.getByRole("link", { name: /^Calidad/ });
+  await expect(quality).toHaveAttribute("href", "https://juanmacias05.github.io/closets-monterrey/");
+  await expect(quality).toHaveAttribute("target", "_blank");
 
   // "Ver como clienta": no green bar, buyer menu, an amber strip to come back.
   await menu.getByRole("button", { name: "Ver como cliente" }).click();
@@ -97,6 +100,7 @@ test("a seller's PANEL menu says where she is and opens as a sheet on a phone", 
   const menu = page.getByRole("group", { name: "Panel" });
   await expect(menu.getByText("Tu bazar", { exact: true })).toBeVisible();
   await expect(menu.getByText("Administración del sitio")).toHaveCount(0);
+  await expect(menu.getByRole("link", { name: /^Calidad/ })).toHaveCount(0);
   await expect(menu.getByText("Próximamente")).toBeVisible();
   await expect(menu.getByRole("link", { name: /Mensajes/ })).toHaveCount(0);
   await menu.getByRole("link", { name: "Apartados" }).click();

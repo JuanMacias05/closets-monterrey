@@ -52,6 +52,15 @@ describe("panelMenuGroups", () => {
     expect(ADMIN_NAV_GROUP.items.at(-1)).toMatchObject({ label: "Ver como cliente", href: null, action: "view-as-buyer" });
   });
 
+  it("links admins to the smoke quality panel, opened outside the store", () => {
+    expect(ADMIN_NAV_GROUP.items.find((item) => item.label === "Calidad")).toMatchObject({
+      href: "https://juanmacias05.github.io/closets-monterrey/",
+      external: true,
+    });
+    const nonAdmin = panelMenuGroups({ seller: "approved", courier: "approved", admin: false }).flatMap((group) => group.items);
+    expect(nonAdmin.some((item) => item.label === "Calidad")).toBe(false);
+  });
+
   it("announces live sales without linking anywhere", () => {
     expect(SELLER_NAV_GROUP.items.find((item) => item.label === "En vivo")?.href).toBeNull();
   });
