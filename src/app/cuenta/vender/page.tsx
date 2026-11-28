@@ -4,7 +4,7 @@ import { RequestActivityForm } from "@/components/accounts/request-activity-form
 import { StoreHeader } from "@/components/store/store-header";
 import { getViewer } from "@/features/viewer/get-viewer";
 
-export const metadata = { title: "Quiero vender | BZRS Monterrey" };
+export const metadata = { title: "Quiero vender | BZRS" };
 
 export default async function WantToSellPage() {
   const viewer = await getViewer();

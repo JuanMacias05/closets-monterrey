@@ -41,13 +41,13 @@ const measurementLabels: Record<string, string> = {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProductDetail(slug);
-  if (!product) return { title: "Prenda no encontrada | BZRS Monterrey" };
+  if (!product) return { title: "Prenda no encontrada | BZRS" };
 
   const title = garmentShareTitle(product);
   const description = garmentShareDescription(product);
 
   return {
-    title: `${title} | BZRS Monterrey`,
+    title: `${title} | BZRS`,
     description,
     alternates: { canonical: `/prendas/${product.slug}` },
     openGraph: { type: "website", title, description, url: `/prendas/${product.slug}`, siteName: "BZRS Monterrey", locale: "es_MX" },

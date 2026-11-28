@@ -31,7 +31,7 @@ import { reservationNoticeMessage, whatsappLink } from "@/features/shop/whatsapp
 import { proofReviewCutoff } from "@/features/support/support-contact";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Mi cuenta | BZRS Monterrey" };
+export const metadata = { title: "Mi cuenta | BZRS" };
 
 type ReservationRow = {
   id: string; status: string; items_total_mxn: number; deposit_percent: number; deposit_mxn: number;

@@ -1,6 +1,6 @@
 import { requireCourier } from "@/features/couriers/require-courier";
 
-export const metadata = { title: "Calificaciones | BZRS Monterrey" };
+export const metadata = { title: "Calificaciones | BZRS" };
 
 type Rated = { id: string; closed_at: string | null; courier_rating: number | null; buyer_municipality: string | null; seller: { store_name: string } | null };
 

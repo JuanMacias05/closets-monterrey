@@ -5,7 +5,7 @@ import { MUNICIPALITIES } from "@/features/couriers/constants";
 import { getCourierDirectory } from "@/features/couriers/directory";
 import { formatPriceMXN } from "@/features/products/format-price";
 
-export const metadata = { title: "Recolección verificada | BZRS Monterrey" };
+export const metadata = { title: "Recolección verificada | BZRS" };
 
 export default async function CourierDirectoryPage() {
   const couriers = await getCourierDirectory();

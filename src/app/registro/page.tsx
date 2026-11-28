@@ -3,7 +3,7 @@ import Link from "next/link";
 import { SignUpFlow } from "@/components/auth/sign-up-flow";
 import { safeNextPath } from "@/features/auth/next-path";
 
-export const metadata = { title: "Crear cuenta | BZRS Monterrey" };
+export const metadata = { title: "Crear cuenta | BZRS" };
 
 // One sign-up for everyone: the account buys; selling and delivering are checkboxes after the
 // SMS code (they start pending). ?next= still brings her back where she was.

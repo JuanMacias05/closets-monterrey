@@ -15,7 +15,7 @@ import { buildCatalogQueryString, parseCatalogFilters, type CatalogSearchParams 
 import { categoryLabel } from "@/features/products/section-categories";
 
 export const metadata: Metadata = {
-  title: "Prendas | BZRS Monterrey",
+  title: "Prendas | BZRS",
   description: "Compra y vende ropa de segunda mano en Monterrey.",
 };
 

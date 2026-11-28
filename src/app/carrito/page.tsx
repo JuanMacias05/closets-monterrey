@@ -10,7 +10,7 @@ import { getProductImageUrl } from "@/features/products/public-images";
 import { getSellerDeliveryOptions } from "@/features/shop/seller-delivery-options";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Carrito | BZRS Monterrey" };
+export const metadata = { title: "Carrito | BZRS" };
 
 type CartRow = {
   product: {

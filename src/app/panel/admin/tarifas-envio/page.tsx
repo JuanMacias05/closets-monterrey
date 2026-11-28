@@ -6,7 +6,7 @@ import { isKnownMunicipality } from "@/features/delivery/zone-rates";
 import { isAdminUser } from "@/features/viewer/is-admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Tarifas de envío | BZRS Monterrey" };
+export const metadata = { title: "Tarifas de envío | BZRS" };
 
 type RateRow = { origin_municipality: string; destination_municipality: string; fee_mxn: number; updated_at: string; updated_by: string | null };
 

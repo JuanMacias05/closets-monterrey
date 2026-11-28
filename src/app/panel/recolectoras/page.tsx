@@ -4,7 +4,7 @@ import { CourierCard } from "@/components/couriers/courier-card";
 import { getCourierDirectory } from "@/features/couriers/directory";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Recolección | BZRS Monterrey" };
+export const metadata = { title: "Recolección | BZRS" };
 
 // The verified couriers who collect at the seller's own fixed points: the ones her buyers can
 // pick at checkout. Verifying couriers is the admin's page (/panel/admin/recolectoras).

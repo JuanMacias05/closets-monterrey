@@ -13,7 +13,7 @@ import { deliveryFeeChange, deliveryGroup, sellerBalanceAtDelivery } from "@/fea
 import { proofReviewCutoff } from "@/features/support/support-contact";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Apartados | BZRS Monterrey" };
+export const metadata = { title: "Apartados | BZRS" };
 
 type ReservationRow = {
   id: string; buyer_id: string | null; status: string; items_total_mxn: number; deposit_percent: number; deposit_mxn: number;

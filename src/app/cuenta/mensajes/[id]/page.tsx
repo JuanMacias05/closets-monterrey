@@ -5,7 +5,7 @@ import { StoreHeader } from "@/components/store/store-header";
 import { loadConversation, type LoadedConversation } from "@/features/chat/chat-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Mensajes | BZRS Monterrey" };
+export const metadata = { title: "Mensajes | BZRS" };
 
 export default async function ConversationPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

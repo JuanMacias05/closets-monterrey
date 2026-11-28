@@ -3,7 +3,7 @@ import { SellerRatingBadge } from "@/components/sellers/seller-rating-badge";
 import { getSellerRating } from "@/features/sellers/seller-rating";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Calificaciones | BZRS Monterrey" };
+export const metadata = { title: "Calificaciones | BZRS" };
 
 type Rating = { reservation_id: string; stars: number; comment: string | null; rated_at: string; buyer_municipality: string | null };
 

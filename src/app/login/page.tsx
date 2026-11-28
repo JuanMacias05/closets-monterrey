@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PhoneLoginForm } from "@/components/auth/phone-login-form";
 import { safeNextPath } from "@/features/auth/next-path";
 
-export const metadata = { title: "Iniciar sesión | BZRS Monterrey" };
+export const metadata = { title: "Iniciar sesión | BZRS" };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const nextPath = safeNextPath((await searchParams).next);

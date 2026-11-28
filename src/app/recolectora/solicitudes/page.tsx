@@ -4,7 +4,7 @@ import { timeLeftLabel, type CourierRequestStatus } from "@/features/couriers/co
 import { requireCourier } from "@/features/couriers/require-courier";
 import { formatPriceMXN } from "@/features/products/format-price";
 
-export const metadata = { title: "Solicitudes | BZRS Monterrey" };
+export const metadata = { title: "Solicitudes | BZRS" };
 
 type InboxRow = {
   request_id: string; status: CourierRequestStatus; requested_at: string; expires_at: string; resolved_at: string | null;

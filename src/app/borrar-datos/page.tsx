@@ -2,7 +2,7 @@ import Link from "next/link";
 import { LegalPage, LegalSection } from "@/components/legal/legal-page";
 import { LEGAL_CONTACT } from "@/features/legal/legal-contact";
 
-export const metadata = { title: "Borrar mis datos | BZRS Monterrey" };
+export const metadata = { title: "Borrar mis datos | BZRS" };
 
 // Data-deletion instructions. Meta requires this URL (or a deletion callback) before a
 // Facebook login can go live, so it also covers data that came from Facebook. Deletion is

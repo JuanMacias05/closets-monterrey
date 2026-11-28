@@ -5,7 +5,7 @@ import { conversationLinks, type ChatLinks } from "@/features/chat/chat-data";
 import { requireCourier } from "@/features/couriers/require-courier";
 import { formatPriceMXN } from "@/features/products/format-price";
 
-export const metadata = { title: "Mis entregas | BZRS Monterrey" };
+export const metadata = { title: "Mis entregas | BZRS" };
 
 type Assignment = {
   id: string; status: string; buyer_id: string | null; delivery_status: string; delivery_address: string | null; buyer_municipality: string | null;

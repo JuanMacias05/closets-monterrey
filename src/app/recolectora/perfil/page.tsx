@@ -3,7 +3,7 @@ import { CourierCard } from "@/components/couriers/courier-card";
 import { getCourierDirectory } from "@/features/couriers/directory";
 import { requireCourier } from "@/features/couriers/require-courier";
 
-export const metadata = { title: "Mi perfil | BZRS Monterrey" };
+export const metadata = { title: "Mi perfil | BZRS" };
 
 const STATUS_LABELS: Record<string, string> = { pending: "En revisión", approved: "✓ Identidad verificada", suspended: "Cuenta suspendida" };
 

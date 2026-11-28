@@ -9,7 +9,7 @@ import { PROOF_REVIEW_HOURS, proofReviewCutoff, SUPPORT_REASON_LABELS } from "@/
 import { isAdminUser } from "@/features/viewer/is-admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Soporte | BZRS Monterrey" };
+export const metadata = { title: "Soporte | BZRS" };
 
 type ReservationInfo = {
   id: string; status: string; deposit_mxn: number; seller_whatsapp: string | null; created_at: string; expires_at: string;

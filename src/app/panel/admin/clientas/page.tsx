@@ -4,7 +4,7 @@ import { TRUST_LABELS, TRUST_STYLES } from "@/features/shop/reservation-labels";
 import { isAdminUser } from "@/features/viewer/is-admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Clientes | BZRS Monterrey" };
+export const metadata = { title: "Clientes | BZRS" };
 
 export default async function AdminBuyersPage() {
   const supabase = await createSupabaseServerClient();

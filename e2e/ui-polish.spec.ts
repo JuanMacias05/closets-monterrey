@@ -146,3 +146,16 @@ test("the header logo reads BZRS alone, without Monterrey", async ({ page }) => 
   await expect(logo).toBeVisible();
   await expect(logo).not.toContainText("Monterrey");
 });
+
+test("tab titles say BZRS without Monterrey", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveTitle("Prendas | BZRS");
+
+  await page.goto("/login");
+  await expect(page).toHaveTitle("Iniciar sesión | BZRS");
+
+  await page.goto("/?ver=todo");
+  await page.getByTestId("product-grid").locator("article").first().getByRole("heading").getByRole("link").click();
+  await expect(page).toHaveURL(/\/prendas\//);
+  await expect(page).toHaveTitle(/ \| BZRS$/);
+});

@@ -13,7 +13,7 @@ const statusStyles: Record<string, string> = {
   suspended: "border border-[#a3261b] text-[#a3261b]",
 };
 
-export const metadata = { title: "Bazares | BZRS Monterrey" };
+export const metadata = { title: "Bazares | BZRS" };
 
 export default async function AdminAccountsPage() {
   const supabase = await createSupabaseServerClient();

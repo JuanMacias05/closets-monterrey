@@ -7,7 +7,7 @@ import { formatPriceMXN } from "@/features/products/format-price";
 import { isAdminUser } from "@/features/viewer/is-admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Recolección | BZRS Monterrey" };
+export const metadata = { title: "Recolección | BZRS" };
 
 const statusLabels: Record<string, string> = { pending: "En revisión", approved: "Identidad verificada", suspended: "Cuenta suspendida" };
 

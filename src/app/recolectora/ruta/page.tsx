@@ -1,7 +1,7 @@
 import { CourierRouteForm } from "@/app/recolectora/courier-route-form";
 import { requireCourier } from "@/features/couriers/require-courier";
 
-export const metadata = { title: "Mi ruta | BZRS Monterrey" };
+export const metadata = { title: "Mi ruta | BZRS" };
 
 export default async function CourierRoutePage() {
   const { viewer, supabase } = await requireCourier("/recolectora/ruta");

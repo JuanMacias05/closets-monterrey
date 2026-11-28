@@ -2,7 +2,7 @@ import Link from "next/link";
 import { LegalPage, LegalSection } from "@/components/legal/legal-page";
 import { LEGAL_CONTACT } from "@/features/legal/legal-contact";
 
-export const metadata = { title: "Aviso de privacidad | BZRS Monterrey" };
+export const metadata = { title: "Aviso de privacidad | BZRS" };
 
 // Privacy notice (aviso de privacidad integral). Every data point listed here must match what
 // the app really stores: if a migration adds a personal field, add it here in the same change.

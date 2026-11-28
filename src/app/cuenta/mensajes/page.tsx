@@ -5,7 +5,7 @@ import { StoreHeader } from "@/components/store/store-header";
 import { listConversations } from "@/features/chat/chat-data";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Mensajes | BZRS Monterrey" };
+export const metadata = { title: "Mensajes | BZRS" };
 
 export default async function BuyerMessagesPage() {
   const supabase = await createSupabaseServerClient();

@@ -19,12 +19,12 @@ type PageProps = { params: Promise<{ storeSlug: string }> };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const seller = await getSellerPublicProfile((await params).storeSlug);
-  if (!seller) return { title: "Bazar no encontrado | BZRS Monterrey" };
+  if (!seller) return { title: "Bazar no encontrado | BZRS" };
   const available = (await getSellerProducts((await params).storeSlug)).filter((product) => product.sale_status === "available").length;
   const description = storeShareDescription(seller.storeName, available);
   // The image is opengraph-image.tsx next to this page (store photo or a collage of its garments).
   return {
-    title: `${seller.storeName} | BZRS Monterrey`,
+    title: `${seller.storeName} | BZRS`,
     description,
     openGraph: { type: "website", title: seller.storeName, description, url: `/tiendas/${seller.slug}`, siteName: "BZRS Monterrey", locale: "es_MX" },
     twitter: { card: "summary_large_image", title: seller.storeName, description },
