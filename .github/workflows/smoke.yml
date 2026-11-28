@@ -3,8 +3,12 @@ name: Smoke de producción
 # Runs the read-only production smoke (playwright.smoke.config.ts) after every successful Vercel
 # production deploy, and on demand. The HTML report is published to GitHub Pages even when tests
 # fail: a red run is exactly when the report is needed.
+# Vercel sends repository_dispatch (its current mechanism) when a deploy finishes; this repo
+# receives no deployment_status events. repository_dispatch runs on the default branch, which
+# also satisfies the github-pages environment's branch rule.
 on:
-  deployment_status:
+  repository_dispatch:
+    types: [vercel.deployment.success]
   workflow_dispatch:
 
 permissions:
@@ -19,11 +23,10 @@ concurrency:
 
 jobs:
   smoke:
-    # Vercel posts a deployment_status for every preview too; only production runs the smoke.
+    # The event fires for preview deploys too; only production runs the smoke.
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      (github.event.deployment_status.state == 'success' &&
-       startsWith(github.event.deployment.environment, 'Production'))
+      github.event.client_payload.environment == 'production'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
