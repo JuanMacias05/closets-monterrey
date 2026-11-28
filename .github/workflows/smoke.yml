@@ -1,8 +1,9 @@
 name: Smoke de producción
 
 # Runs the read-only production smoke (playwright.smoke.config.ts) after every successful Vercel
-# production deploy, and on demand. The HTML report is published to GitHub Pages even when tests
-# fail: a red run is exactly when the report is needed.
+# production deploy, and on demand. GitHub Pages gets the quality panel (scripts/smoke-panel) at
+# the root and the Playwright report under /reporte/, even when tests fail: a red run is exactly
+# when they are needed.
 # Triggered by the commit status Vercel posts when a deploy finishes. Vercel's documented
 # events (deployment_status, repository_dispatch) never reached this repo (checked 2026-11-28),
 # but its "Vercel" commit status always does. Status events run on the default branch, which
@@ -49,10 +50,26 @@ jobs:
           # The fixed production domain, not the deploy's own URL: Vercel can protect per-deploy
           # URLs, and the smoke would read a 401 page instead of the store.
           SMOKE_BASE_URL: https://closets-monterrey-nl.vercel.app
+      # The panel's history lives in the calidad.json already published. 404 is the first run;
+      # any other failure stops here, so a network blip can't publish a panel with its history
+      # wiped (Pages keeps serving the previous version).
+      - name: Descargar el historial publicado
+        run: |
+          code=$(curl -sS -o anterior.json -w '%{http_code}' https://juanmacias05.github.io/closets-monterrey/calidad.json)
+          if [ "$code" = "404" ]; then rm -f anterior.json; echo "Primera corrida del panel"
+          elif [ "$code" != "200" ]; then echo "::error::No se pudo leer el historial (HTTP $code)"; exit 1; fi
+      - name: Generar el panel
+        run: >-
+          npm run --silent smoke:panel --
+          --anterior anterior.json
+          --salida smoke-site
+          --run-number ${{ github.run_number }}
+          --run-url ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          --commit ${{ github.sha }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: playwright-report-smoke
+          path: smoke-site
       - id: deploy
         uses: actions/deploy-pages@v4
       - name: Fail the run when the smoke failed

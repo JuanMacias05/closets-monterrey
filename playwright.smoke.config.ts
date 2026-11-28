@@ -13,7 +13,13 @@ export default defineConfig({
   retries: 1,
   forbidOnly: !!process.env.CI,
   outputDir: "test-results-smoke",
-  reporter: [["list"], ["html", { outputFolder: "playwright-report-smoke", open: "never" }]],
+  // The JSON feeds the quality panel (scripts/smoke-panel); the HTML report is published under
+  // the panel at /reporte/ for screenshots and traces.
+  reporter: [
+    ["list"],
+    ["json", { outputFile: "results-smoke/playwright.json" }],
+    ["html", { outputFolder: "smoke-site/reporte", open: "never" }],
+  ],
   use: {
     baseURL,
     trace: "retain-on-failure",

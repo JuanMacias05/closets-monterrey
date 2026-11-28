@@ -43,5 +43,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-/playwright-report-smoke/
+/smoke-site/
+/results-smoke/
 /test-results-smoke/

@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "test:e2e": "node scripts/run-e2e-local.mjs",
     "test:e2e:ui": "node scripts/run-e2e-local.mjs --ui",
-    "test:smoke": "playwright test --config playwright.smoke.config.ts"
+    "test:smoke": "playwright test --config playwright.smoke.config.ts",
+    "smoke:panel": "node scripts/smoke-panel/generar.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
