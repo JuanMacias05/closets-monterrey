@@ -138,3 +138,11 @@ test("a garment with two photos shows two thumbnails", async ({ page }) => {
   expect(stage!.width).toBeGreaterThan(200);
   expect(stage!.y + stage!.height).toBeLessThanOrEqual(768);
 });
+
+test("the header logo reads BZRS alone, without Monterrey", async ({ page }) => {
+  await page.goto("/");
+
+  const logo = page.getByRole("banner").getByRole("link", { name: "BZRS", exact: true });
+  await expect(logo).toBeVisible();
+  await expect(logo).not.toContainText("Monterrey");
+});
