@@ -285,9 +285,18 @@ on conflict (product_id, position) do update set
   storage_path = excluded.storage_path,
   alt_text = excluded.alt_text;
 
--- Delivery options: Renata reaches two metro points and delivers home from Monterrey (the fee
+-- Delivery options: Renata has two points of her own and delivers home from Monterrey (the fee
 -- comes from delivery_zone_rates); Sofía offers neither, so her buyers fall back to arranging
--- delivery on WhatsApp.
+-- delivery on WhatsApp. Sellers set their own points since 20261129000200, which deactivated the
+-- old fixed ones; Renata's two take over the ids and names of two of them, so the specs that
+-- reserve at "Estación Padre Mier" keep their fixed ids.
+update public.delivery_points
+set seller_id = '10000000-0000-4000-8000-000000000001', municipality = 'Monterrey', active = true,
+    days = case id when '60000000-0000-4000-8000-000000000001' then array[1, 3, 5]::smallint[] else array[2, 4]::smallint[] end,
+    starts_at = case id when '60000000-0000-4000-8000-000000000001' then time '16:00' else time '17:00' end,
+    ends_at = case id when '60000000-0000-4000-8000-000000000001' then time '19:00' else time '20:00' end
+where id in ('60000000-0000-4000-8000-000000000001', '60000000-0000-4000-8000-000000000003');
+
 insert into public.seller_delivery_points (seller_id, point_id) values
   ('10000000-0000-4000-8000-000000000001', '60000000-0000-4000-8000-000000000001'),
   ('10000000-0000-4000-8000-000000000001', '60000000-0000-4000-8000-000000000003')
@@ -297,7 +306,8 @@ update public.profiles
 set home_delivery_enabled = true, home_delivery_origin = 'Monterrey', home_delivery_note = 'Monterrey, San Nicolás y Guadalupe'
 where id = '10000000-0000-4000-8000-000000000001';
 
--- A verified courier: collects at Padre Mier and delivers in Monterrey and San Nicolás for $45.
+-- A verified courier: collects in Monterrey (Renata's points) and delivers in Monterrey and San
+-- Nicolás for $45.
 insert into auth.users (
   id, instance_id, aud, role, confirmation_token, recovery_token, email_change_token_new,
   email_change_token_current, email_change, phone_change, phone_change_token, reauthentication_token,
@@ -316,9 +326,6 @@ on conflict do nothing;
 
 update public.couriers
 set status = 'approved', municipalities = array['Monterrey', 'San Nicolás de los Garza'],
+    pickup_municipalities = array['Monterrey'],
     days = array[2, 5]::smallint[], time_window = '5:00 a 9:00 PM', fee_mxn = 4500
 where id = '10000000-0000-4000-8000-000000000006';
-
-insert into public.courier_pickup_points (courier_id, point_id)
-values ('10000000-0000-4000-8000-000000000006', '60000000-0000-4000-8000-000000000001')
-on conflict do nothing;

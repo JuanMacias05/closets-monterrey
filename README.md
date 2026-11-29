@@ -37,6 +37,17 @@ npx supabase stop && npx supabase start
 
 `supabase/seed.sql` contiene usuarios y prendas ficticios con UUID fijos y solo se usa en la base local. Nunca ejecutes contra un proyecto remoto `npx supabase db push --include-seed`, `npx supabase db reset --linked` ni `npx supabase db reset --remote`. Ejecuta `npx supabase db reset` únicamente con el stack local iniciado y sin opciones `--linked` o `--remote`. Para producción, aplica solo migraciones con `npx supabase db push --linked`, sin `--include-seed`.
 
+## Inicio de sesión por correo (producción)
+
+Desde `20261129000100` todas entran y se registran con un código de 6 dígitos que llega a su correo; el celular solo se guarda como WhatsApp de contacto. En el proyecto remoto hay que configurar (Dashboard de Supabase):
+
+1. **Authentication → Emails → SMTP Settings**: SMTP propio (por ejemplo Resend: host `smtp.resend.com`, puerto `465`, usuario `resend`, contraseña = API key de Resend, remitente con tu dominio verificado). Sin SMTP propio Supabase casi no envía correos.
+2. **Authentication → Emails → Templates**: en *Confirm signup* y *Magic Link* pega el HTML de `supabase/templates/codigo-registro.html` y `supabase/templates/codigo-entrar.html` (muestran `{{ .Token }}`, el código que pide la app). Asuntos: los de `[auth.email.template.*]` en `supabase/config.toml`.
+3. **Authentication → Sign In / Providers → Email**: activado, con *Confirm email* encendido.
+4. **Authentication → Rate Limits**: sube los correos por hora según lo que necesites.
+
+El login por SMS sigue en el código, apagado. Para volver a ofrecerlo (con un proveedor de SMS de pago) pon `NEXT_PUBLIC_PHONE_LOGIN_ENABLED=true` en Vercel.
+
 ## SMS en producción
 
 El proveedor y sus credenciales se configuran en **Supabase Dashboard → Authentication → Providers → Phone**. La configuración local de `supabase/config.toml` no configura el proveedor del proyecto remoto. Usa las credenciales en el dashboard/gestor de secretos y nunca subas tokens al repositorio.

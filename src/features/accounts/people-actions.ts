@@ -33,12 +33,12 @@ function revalidatePeople() {
   revalidatePath("/");
 }
 
-// "+ Agregar persona": finds the account by phone or creates it (already confirmed, so she logs
-// in with her SMS code the first time), then grants the checked activities already approved,
+// "+ Agregar persona": finds the account by email or creates it (already confirmed, so she logs
+// in with the email code the first time), then grants the checked activities already approved,
 // the owner's default. An existing account keeps what it had; the checked ones are added.
 //
 // IMPORTANT: the secret key is used only for the two things a session cannot do (look up and
-// create an auth user by phone). The grant itself goes through the admin's own session, so the
+// create an auth user by email). The grant itself goes through the admin's own session, so the
 // database's admin check applies. Nothing here logs or returns the key.
 export async function addPerson(input: AddPersonInput): Promise<Result> {
   const parsed = parseAddPerson(input);
@@ -49,18 +49,19 @@ export async function addPerson(input: AddPersonInput): Promise<Result> {
   const admin = createSupabaseAdminClient();
   if (!admin) return { ok: false, error: "Falta configurar SUPABASE_SECRET_KEY en el servidor para agregar personas." };
 
-  const { data: found, error: findError } = await admin.rpc("find_user_by_phone", { phone_e164: person.phoneE164 });
-  if (findError) return { ok: false, error: "No pudimos buscar ese teléfono. Inténtalo de nuevo." };
+  const { data: found, error: findError } = await admin.rpc("find_user_by_email", { email_address: person.email });
+  if (findError) return { ok: false, error: "No pudimos buscar ese correo. Inténtalo de nuevo." };
   let userId = (found as string | null) ?? null;
   const existed = userId !== null;
   if (!userId) {
     const { data: created, error: createError } = await admin.auth.admin.createUser({
-      phone: person.phoneE164,
-      phone_confirm: true,
+      email: person.email,
+      email_confirm: true,
       // The sign-up trigger creates nothing for this type; the grant below decides everything.
-      user_metadata: { account_type: "added_by_admin", full_name: person.fullName },
+      // phone_e164 is her WhatsApp: the store and courier rows copy it (contact_phone_e164()).
+      user_metadata: { account_type: "added_by_admin", full_name: person.fullName, phone_e164: person.phoneE164 },
     });
-    if (createError || !created.user) return { ok: false, error: "No pudimos crear la cuenta con ese teléfono." };
+    if (createError || !created.user) return { ok: false, error: "No pudimos crear la cuenta con ese correo." };
     userId = created.user.id;
   }
 

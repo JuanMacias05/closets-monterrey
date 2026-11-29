@@ -12,7 +12,7 @@ export function SellerDeliveryList({ delivery }: { delivery: SellerDelivery }) {
       {delivery.points.map((point) => (
         <li key={point} className="flex items-start gap-2">
           <PinIcon />
-          <span><span className="text-stone-500">Punto fijo:</span> {point} <span className="text-stone-500">· sin costo</span></span>
+          <span><span className="text-stone-500">Punto de entrega:</span> {point} <span className="text-stone-500">· sin costo</span></span>
         </li>
       ))}
       {delivery.home && (

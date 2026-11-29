@@ -13,7 +13,7 @@ export function CourierCard({ courier, compact = false }: { courier: CourierCard
         {courier.rating !== null ? <><span aria-hidden="true">★</span> {courier.rating.toFixed(1)} · </> : null}
         {courier.deliveries} {courier.deliveries === 1 ? "entrega" : "entregas"}
       </p>
-      <p className="mt-2 text-sm text-stone-700"><strong>Recoge en:</strong> {courier.pointNames.join(", ") || "—"}</p>
+      <p className="mt-2 text-sm text-stone-700"><strong>Recoge en:</strong> {courier.pickupMunicipalities.join(", ") || "—"}</p>
       <p className="text-sm text-stone-700"><strong>Entrega en:</strong> {courier.municipalities.join(", ") || "—"}</p>
       {!compact && (
         <p className="text-sm text-stone-700"><strong>Días:</strong> {courier.days.map((day) => WEEKDAYS_SHORT[day]).join(", ") || "—"}{courier.timeWindow ? ` · ${courier.timeWindow}` : ""}</p>

@@ -14,7 +14,7 @@ export default async function CourierDirectoryPage() {
       <StoreHeader />
       <main className="mx-auto min-h-screen w-full max-w-5xl px-4 pb-16 pt-8 sm:px-8">
         <h1 className="font-heavy text-4xl uppercase tracking-tight text-stone-900 sm:text-5xl">Recolección verificada</h1>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-stone-600">¿No puedes ir al punto? Una persona verificada recoge tu prenda en la tienda, en el punto fijo, y te la lleva a tu municipio. La pides en tu carrito, al apartar; quien recolecta acepta la entrega (tiene 2 horas) y hasta entonces no pagas nada. La administración revisó en persona la identidad de cada quien.</p>
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-stone-600">¿No puedes ir al punto? Una persona verificada recoge tu prenda en uno de los puntos de la tienda y te la lleva a tu municipio. La pides en tu carrito, al apartar; quien recolecta acepta la entrega (tiene 2 horas) y hasta entonces no pagas nada. La administración revisó en persona la identidad de cada quien.</p>
         {couriers.length === 0 ? (
           <p className="mt-8 text-sm text-stone-600">Aún no hay recolección verificada.</p>
         ) : (

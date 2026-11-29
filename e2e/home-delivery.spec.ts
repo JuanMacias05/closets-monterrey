@@ -49,6 +49,7 @@ async function resetFixtures() {
 
 async function login(page: Page, phone: string) {
   await page.goto("/login");
+  await page.getByRole("button", { name: "Entrar con mi celular (SMS)" }).click();
   await page.getByLabel("Número de celular").fill(phone);
   await page.getByRole("button", { name: "Enviar código" }).click();
   await page.getByLabel("Código de verificación").fill("123456");
@@ -80,6 +81,7 @@ test("an admin prices a zone, the buyer reserves with that estimate and the sell
 
   // The buyer signs up, adds the blouse and picks home delivery.
   await page.goto("/registro");
+  await page.getByRole("button", { name: "Registrarme con mi celular (SMS)" }).click();
   await page.getByLabel("Tu nombre").fill("Compradora Domicilio");
   await page.getByLabel("Link de tu perfil de Facebook").fill("facebook.com/compradora.domicilio");
   await page.getByLabel("Número de celular").fill(BUYER_PHONE);

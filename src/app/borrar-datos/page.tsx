@@ -22,21 +22,21 @@ export default function DataDeletionPage() {
       <LegalSection title="Cómo pedirlo por correo (tiendas, recolección y cualquier caso)">
         <ol className="list-decimal space-y-2 pl-5">
           <li>Escríbenos a <a href={`mailto:${LEGAL_CONTACT.email}?subject=Borrar%20mi%20cuenta`} className="text-pine underline underline-offset-4">{LEGAL_CONTACT.email}</a> con el asunto &ldquo;Borrar mi cuenta&rdquo;.</li>
-          <li>Incluye el número de celular con el que entras a la tienda, para encontrar tu cuenta.</li>
+          <li>Incluye el correo con el que entras a la tienda, para encontrar tu cuenta.</li>
           <li>Te confirmamos por ese mismo medio en cuanto esté hecho, en un máximo de 20 días hábiles.</li>
         </ol>
       </LegalSection>
 
       <LegalSection title="Qué borramos">
         <ul className="list-disc space-y-2 pl-5">
-          <li>Tu cuenta y tu número de celular.</li>
+          <li>Tu cuenta, tu correo y tu número de celular.</li>
           <li>Tu nombre, tu link de Facebook, tus favoritos, tu carrito y tus direcciones.</li>
           <li>Si vendes: tu tienda, tus prendas y sus fotos, tu WhatsApp y tu CLABE.</li>
           <li>Si entregas pedidos: tu perfil y tu ruta.</li>
           <li>Si entraste con Facebook: lo que recibimos de Facebook (nombre, foto y correo).</li>
         </ul>
         <p>
-          Lo único que se queda es el registro de que hubo una venta (prenda, monto y fecha), sin tu nombre, celular ni dirección,
+          Lo único que se queda es el registro de que hubo una venta (prenda, monto y fecha), sin tu nombre, correo, celular ni dirección,
           para que la tienda y quien recolecta conserven su historial.
         </p>
       </LegalSection>

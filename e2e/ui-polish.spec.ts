@@ -29,6 +29,7 @@ test.beforeAll(async () => { await setAdminStoreName("Admin de prueba"); });
 
 async function login(page: Page, phone: string) {
   await page.goto("/login");
+  await page.getByRole("button", { name: "Entrar con mi celular (SMS)" }).click();
   await page.getByLabel("Número de celular").fill(phone);
   await page.getByRole("button", { name: "Enviar código" }).click();
   await page.getByLabel("Código de verificación").fill("123456");
@@ -38,6 +39,7 @@ async function login(page: Page, phone: string) {
 
 test("the phone field keeps +52 fixed, formats 10 digits and ignores extra ones", async ({ page }) => {
   await page.goto("/login");
+  await page.getByRole("button", { name: "Entrar con mi celular (SMS)" }).click();
   const field = page.getByLabel("Número de celular");
   await field.fill("81234567899999");
   await expect(field).toHaveValue("81 2345 6789");
@@ -49,6 +51,7 @@ test("the phone field keeps +52 fixed, formats 10 digits and ignores extra ones"
 
 test("after sending a code, resending waits for the cooldown", async ({ page }) => {
   await page.goto("/login");
+  await page.getByRole("button", { name: "Entrar con mi celular (SMS)" }).click();
   await page.getByLabel("Número de celular").fill(SELLER_PHONE);
   await page.getByRole("button", { name: "Enviar código" }).click();
   await expect(page.getByRole("button", { name: /Reenviar en \d+ s/ })).toBeDisabled();

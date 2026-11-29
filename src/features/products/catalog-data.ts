@@ -65,7 +65,8 @@ export async function getCatalogPage(filters: CatalogFilters, pageSize = CATALOG
     const { data: sellers } = filters.delivery === "domicilio"
       // Same rule as checkout: home delivery counts only with an origin to price it from.
       ? await supabase.from("profiles").select("id").eq("home_delivery_enabled", true).not("home_delivery_origin", "is", null)
-      : await supabase.from("seller_delivery_points").select("id:seller_id").eq("point_id", filters.delivery);
+      // Sellers with an active point of their own in that municipality.
+      : await supabase.from("delivery_points").select("id:seller_id").eq("municipality", filters.delivery).eq("active", true).not("seller_id", "is", null);
     const sellerIds = (sellers ?? []).map((row) => row.id as string);
     if (sellerIds.length === 0) return { products: [], total: 0, error: null };
     query = query.in("seller_id", sellerIds);

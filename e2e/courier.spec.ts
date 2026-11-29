@@ -44,6 +44,7 @@ async function resetFixtures() {
 
 async function login(page: Page, phone: string, expectedPath: RegExp) {
   await page.goto("/login");
+  await page.getByRole("button", { name: "Entrar con mi celular (SMS)" }).click();
   await page.getByLabel("Número de celular").fill(phone);
   await page.getByRole("button", { name: "Enviar código" }).click();
   await page.getByLabel("Código de verificación").fill("123456");
@@ -79,6 +80,7 @@ test.afterAll(resetFixtures);
 
 test("a courier rejects a request, accepts the next, and everyone coordinates in the chat", async ({ page, browser }) => {
   await page.goto("/registro");
+  await page.getByRole("button", { name: "Registrarme con mi celular (SMS)" }).click();
   await page.getByLabel("Tu nombre").fill("Compradora Recolectora");
   await page.getByLabel("Link de tu perfil de Facebook").fill("facebook.com/compradora.recolectora");
   await page.getByLabel("Número de celular").fill(BUYER_PHONE);
@@ -118,7 +120,7 @@ test("a courier rejects a request, accepts the next, and everyone coordinates in
   await page.getByRole("radio", { name: "No, gracias" }).check();
   await page.getByRole("radio", { name: /Estación Padre Mier/ }).check();
   await page.getByRole("button", { name: "Guardar entrega" }).click();
-  await expect(page.getByText("Punto fijo · Estación Padre Mier")).toBeVisible({ timeout: SERVER_ACTION_TIMEOUT });
+  await expect(page.getByText(/Punto de entrega · Estación Padre Mier \(Monterrey\)/)).toBeVisible({ timeout: SERVER_ACTION_TIMEOUT });
   await expect(page.getByText("000000000000000000")).toBeVisible(); // now she can pay
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Cancelar apartado" }).click();

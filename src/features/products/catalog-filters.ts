@@ -1,3 +1,4 @@
+import { MUNICIPALITIES } from "@/features/couriers/constants";
 import { parseSearchQuery } from "@/features/search/search-query";
 import {
   PRODUCT_CATEGORIES,
@@ -39,7 +40,8 @@ export function parseCatalogFilters(params: CatalogSearchParams): CatalogFilters
   return {
     q: parseSearchQuery(firstValue(params.q)),
     audience: audience === "women" || audience === "men" ? audience : undefined,
-    delivery: delivery && (delivery === "domicilio" || /^[0-9a-f-]{36}$/i.test(delivery)) ? delivery : undefined,
+    // A municipality where a seller has a point (sellers' own points, 20261129000200), or home delivery.
+    delivery: delivery && (delivery === "domicilio" || (MUNICIPALITIES as readonly string[]).includes(delivery)) ? delivery : undefined,
     category: category && allowedCategories.has(category)
       ? (category as CatalogFilters["category"])
       : undefined,

@@ -133,15 +133,17 @@ describe("audience-aware category labels", () => {
 });
 
 describe("delivery filter", () => {
-  it("accepts a point id or home delivery and keeps it in shareable URLs", () => {
-    const point = "60000000-0000-4000-8000-000000000001";
-    expect(parseCatalogFilters({ entrega: point }).delivery).toBe(point);
+  it("accepts a municipality or home delivery and keeps it in shareable URLs", () => {
+    expect(parseCatalogFilters({ entrega: "San Nicolás de los Garza" }).delivery).toBe("San Nicolás de los Garza");
+    expect(buildCatalogQueryString(parseCatalogFilters({ entrega: "Guadalupe" }))).toContain("entrega=Guadalupe");
     expect(parseCatalogFilters({ entrega: "domicilio" }).delivery).toBe("domicilio");
     expect(buildCatalogQueryString(parseCatalogFilters({ entrega: "domicilio" }))).toContain("entrega=domicilio");
   });
 
   it("ignores anything else", () => {
     expect(parseCatalogFilters({ entrega: "<script>" }).delivery).toBeUndefined();
+    // Links shared before sellers had their own points carried a point id.
+    expect(parseCatalogFilters({ entrega: "60000000-0000-4000-8000-000000000001" }).delivery).toBeUndefined();
   });
 });
 

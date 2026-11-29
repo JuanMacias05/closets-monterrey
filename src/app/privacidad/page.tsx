@@ -18,7 +18,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="Qué datos guardamos">
         <ul className="list-disc space-y-2 pl-5">
-          <li><strong>Todas las cuentas:</strong> número de celular (para entrar con un código por SMS).</li>
+          <li><strong>Todas las cuentas:</strong> correo electrónico (para entrar con un código que te enviamos) y número de WhatsApp (para coordinar tus apartados y entregas).</li>
           <li><strong>Compradoras:</strong> nombre, link de tu perfil de Facebook, prendas favoritas, carrito, apartados, la foto del comprobante de tu anticipo (transferencia o ticket de OXXO) y, si eliges entrega a domicilio o con recolectora, tu dirección y municipio.</li>
           <li><strong>Vendedoras:</strong> nombre de la tienda, foto de perfil, WhatsApp, CLABE y, si la das, tarjeta para depósitos en OXXO para recibir anticipos, puntos de entrega y las fotos y datos de las prendas que publicas.</li>
           <li><strong>Recolectoras:</strong> nombre, municipios donde entregas, días y horario, tarifa y puntos donde recoges.</li>
@@ -31,7 +31,7 @@ export default function PrivacyPage() {
       <LegalSection title="Para qué los usamos">
         <p>Usamos tus datos para:</p>
         <ul className="list-disc space-y-2 pl-5">
-          <li>Crear tu cuenta y dejarte entrar con tu celular.</li>
+          <li>Crear tu cuenta y dejarte entrar con tu correo.</li>
           <li>Que puedas apartar prendas y que la vendedora sepa con quién trata.</li>
           <li>Coordinar la entrega en un punto, a domicilio o con una recolectora.</li>
           <li>Que la vendedora confirme tu anticipo y, si hay un problema con tu pago, ayudarte a resolverlo.</li>
@@ -48,7 +48,7 @@ export default function PrivacyPage() {
         </ul>
         <p>
           Para funcionar usamos proveedores que guardan o procesan datos por nosotros: Supabase (base de datos y fotos), Vercel (el sitio web)
-          y Twilio (envío de los códigos por SMS). Sus servidores pueden estar fuera de México. Solo usan tus datos para darnos ese servicio.
+          y Resend (envío de los códigos por correo). Sus servidores pueden estar fuera de México. Solo usan tus datos para darnos ese servicio.
         </p>
       </LegalSection>
 
@@ -56,7 +56,7 @@ export default function PrivacyPage() {
         <p>
           Puedes pedir acceso a tus datos, corregirlos, que los borremos o oponerte a algún uso (derechos ARCO), y retirar tu consentimiento.
           Escríbenos a <a href={`mailto:${LEGAL_CONTACT.email}`} className="text-pine underline underline-offset-4">{LEGAL_CONTACT.email}</a> desde
-          cualquier medio donde podamos confirmar que eres tú (por ejemplo, indicando el celular de tu cuenta) y dinos qué necesitas.
+          cualquier medio donde podamos confirmar que eres tú (por ejemplo, indicando el correo de tu cuenta) y dinos qué necesitas.
           Te respondemos en un máximo de 20 días hábiles.
         </p>
         <p>Para borrar tu cuenta sigue los pasos de <Link href="/borrar-datos" className="text-pine underline underline-offset-4">Borrar mis datos</Link>.</p>

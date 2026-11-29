@@ -23,6 +23,7 @@ import {
   type CourierRequestRow,
 } from "@/features/couriers/courier-requests";
 import { conversationLinks } from "@/features/chat/chat-data";
+import { formatPointLabel, type DeliveryPointDetails } from "@/features/delivery/delivery-point";
 import { formatPriceMXN } from "@/features/products/format-price";
 import { getSellerDeliveryOptions } from "@/features/shop/seller-delivery-options";
 import { DELIVERY_STATUS_STEPS, RESERVATION_STATUS_LABELS } from "@/features/shop/reservation-labels";
@@ -38,7 +39,7 @@ type ReservationRow = {
   deposit_clabe: string; seller_whatsapp: string | null; expires_at: string; created_at: string;
   delivery_method: string; delivery_address: string | null; delivery_fee_mxn: number; delivery_status: string;
   delivery_fee_estimate_mxn: number | null; delivery_fee_adjusted_at: string | null;
-  point: { name: string } | null;
+  point: DeliveryPointDetails | null;
   courier_fee_payment: string | null; courier_whatsapp: string | null; buyer_municipality: string | null; courier_rating: number | null; seller_rating: number | null;
   courier: { full_name: string } | null;
   courier_id: string | null; courier_accepted_at: string | null;
@@ -62,7 +63,7 @@ export default async function AccountPage() {
   const [{ data: buyer }, { data: rows }] = await Promise.all([
     supabase.from("buyer_profiles").select("full_name,facebook_url").eq("id", user.id).maybeSingle(),
     supabase.from("reservations")
-      .select("id,status,items_total_mxn,deposit_percent,deposit_mxn,deposit_clabe,seller_whatsapp,expires_at,created_at,delivery_method,delivery_address,delivery_fee_mxn,delivery_status,point:delivery_points(name),courier_fee_payment,courier_whatsapp,buyer_municipality,courier_rating,seller_rating,courier:couriers(full_name),courier_id,courier_accepted_at,requests:courier_requests(id,status,requested_at,expires_at,resolved_at,rejection_reason,courier_id,courier:couriers(full_name)),seller:profiles!reservations_seller_id_fkey(id,store_name,home_delivery_enabled,home_delivery_origin,home_delivery_note),items:reservation_items(price_mxn,product:products(name,slug)),deposit_oxxo_card,proof_path,proof_method,proof_reference,proof_submitted_at,proof_rejected_at,proof_rejection_reason,proof_purged_at,delivery_fee_estimate_mxn,delivery_fee_adjusted_at")
+      .select("id,status,items_total_mxn,deposit_percent,deposit_mxn,deposit_clabe,seller_whatsapp,expires_at,created_at,delivery_method,delivery_address,delivery_fee_mxn,delivery_status,point:delivery_points(name,municipality,days,starts_at,ends_at),courier_fee_payment,courier_whatsapp,buyer_municipality,courier_rating,seller_rating,courier:couriers(full_name),courier_id,courier_accepted_at,requests:courier_requests(id,status,requested_at,expires_at,resolved_at,rejection_reason,courier_id,courier:couriers(full_name)),seller:profiles!reservations_seller_id_fkey(id,store_name,home_delivery_enabled,home_delivery_origin,home_delivery_note),items:reservation_items(price_mxn,product:products(name,slug)),deposit_oxxo_card,proof_path,proof_method,proof_reference,proof_submitted_at,proof_rejected_at,proof_rejection_reason,proof_purged_at,delivery_fee_estimate_mxn,delivery_fee_adjusted_at")
       .eq("buyer_id", user.id)
       .order("created_at", { ascending: false }),
   ]);
@@ -151,7 +152,7 @@ export default async function AccountPage() {
                     </ul>
                     <p className="mt-2 text-sm text-stone-700">
                       <strong>Entrega:</strong>{" "}
-                      {reservation.delivery_method === "pickup_point" ? `Punto fijo · ${reservation.point?.name ?? ""}`
+                      {reservation.delivery_method === "pickup_point" ? `Punto de entrega · ${reservation.point ? formatPointLabel(reservation.point) : ""}`
                         : reservation.delivery_method === "home_delivery" ? `A domicilio · ${reservation.delivery_address ?? ""} (envío ${formatPriceMXN(reservation.delivery_fee_mxn)}, se paga al recibir)`
                         : reservation.delivery_method === "courier" ? `Recolección ✓ ${courierName} · ${reservation.delivery_address ?? ""} (tarifa ${formatPriceMXN(reservation.delivery_fee_mxn)}, ${reservation.courier_fee_payment === "with_deposit" ? "incluida en tu anticipo" : "se la pagas al recibir"})`
                         : "La acuerdas con la tienda por WhatsApp"}

@@ -126,7 +126,7 @@ export function depositTimingNote(summary: DraftSummary): string {
 
 // One line for step 3's "Entrega:".
 export function describeDraft(summary: DraftSummary, draft: Pick<DeliveryDraft, "municipality" | "feePayment">): string {
-  if (summary.method === "pickup_point") return `Punto fijo · ${summary.pointName ?? ""}`;
+  if (summary.method === "pickup_point") return `Punto de entrega · ${summary.pointName ?? ""}`;
   if (summary.method === "home_delivery") return `Envío a domicilio a ${draft.municipality}`;
   if (summary.method === "courier") {
     return `Recolección ✓ ${summary.courier?.fullName ?? ""} a ${draft.municipality} · su tarifa ${draft.feePayment === "with_deposit" ? "va incluida en tu anticipo" : "se la pagas al recibir"}`;

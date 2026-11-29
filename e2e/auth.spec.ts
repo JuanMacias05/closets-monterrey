@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 async function loginWithTestOtp(page: Page, phone: string) {
   await page.goto("/login");
+  await page.getByRole("button", { name: "Entrar con mi celular (SMS)" }).click();
   await page.getByLabel("Número de celular").fill(phone);
   await page.getByRole("button", { name: "Enviar código" }).click();
   await page.getByLabel("Código de verificación").fill("123456");
@@ -9,7 +10,7 @@ async function loginWithTestOtp(page: Page, phone: string) {
   await expect(page).toHaveURL(/\/panel$/);
 }
 
-test("redirects a visitor without a session to phone login", async ({ page }) => {
+test("redirects a visitor without a session to the login", async ({ page }) => {
   await page.goto("/panel");
 
   await expect(page).toHaveURL(/\/login$/);

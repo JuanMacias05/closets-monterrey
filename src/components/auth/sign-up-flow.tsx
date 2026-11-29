@@ -2,17 +2,21 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { EmailLoginForm } from "@/components/auth/email-login-form";
 import { PhoneLoginForm } from "@/components/auth/phone-login-form";
+import { PHONE_LOGIN_ENABLED } from "@/features/auth/login-methods";
 import { requestActivities } from "@/features/accounts/activity-actions";
 
 const check = "flex gap-3 border border-stone-200 p-4 text-sm text-stone-700";
 
-// Sign-up: name, Facebook link and phone, the SMS code, then ONE question with checkboxes
+// Sign-up: name, Facebook link, WhatsApp and email, the email code, then ONE question with checkboxes
 // (accounts and menu proposal). Buying is always on; selling and delivering start pending
 // (request_activity, 20261127000100) until an admin approves or verifies her.
 export function SignUpFlow({ nextPath }: { nextPath?: string }) {
   const router = useRouter();
   const [step, setStep] = useState<"account" | "activities">("account");
+  // SMS sign-up only when NEXT_PUBLIC_PHONE_LOGIN_ENABLED is on (login-methods.ts).
+  const [method, setMethod] = useState<"email" | "phone">("email");
   const [sell, setSell] = useState(false);
   const [deliver, setDeliver] = useState(false);
   const [storeName, setStoreName] = useState("");
@@ -42,8 +46,22 @@ export function SignUpFlow({ nextPath }: { nextPath?: string }) {
       <>
         <p className="mt-8 text-[11px] uppercase tracking-[0.24em] text-stone-600">Paso 1 de 2</p>
         <h1 className="mt-3 font-serif text-3xl tracking-tight text-stone-900">Crea tu cuenta.</h1>
-        <p className="mt-3 text-sm leading-6 text-stone-600">Te mandamos un código por SMS. Después nos dices qué quieres hacer en BZRS.</p>
-        <PhoneLoginForm mode="buyer-signup" nextPath={nextPath} onVerified={() => setStep("activities")} />
+        {PHONE_LOGIN_ENABLED && method === "phone" ? (
+          <>
+            <p className="mt-3 text-sm leading-6 text-stone-600">Te mandamos un código por SMS. Después nos dices qué quieres hacer en BZRS.</p>
+            <PhoneLoginForm mode="buyer-signup" nextPath={nextPath} onVerified={() => setStep("activities")} />
+          </>
+        ) : (
+          <>
+            <p className="mt-3 text-sm leading-6 text-stone-600">Te mandamos un código a tu correo. Después nos dices qué quieres hacer en BZRS.</p>
+            <EmailLoginForm mode="buyer-signup" nextPath={nextPath} onVerified={() => setStep("activities")} />
+          </>
+        )}
+        {PHONE_LOGIN_ENABLED && (
+          <button type="button" onClick={() => setMethod(method === "email" ? "phone" : "email")} className="mt-5 min-h-11 w-full text-xs uppercase tracking-[0.14em] text-stone-600 underline underline-offset-4">
+            {method === "email" ? "Registrarme con mi celular (SMS)" : "Registrarme con mi correo"}
+          </button>
+        )}
       </>
     );
   }

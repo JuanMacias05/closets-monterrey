@@ -23,13 +23,13 @@ function revalidateCourierArea() {
   revalidatePath("/recolectora", "layout");
 }
 
-type CourierRouteInput = { municipalities: string[]; days: number[]; timeWindow: string; pointIds: string[] };
+type CourierRouteInput = { municipalities: string[]; days: number[]; timeWindow: string; pickupMunicipalities: string[] };
 
 export async function saveCourierRoute(input: CourierRouteInput): Promise<Result> {
-  if (!input || !Array.isArray(input.municipalities) || !Array.isArray(input.days) || !Array.isArray(input.pointIds)
+  if (!input || !Array.isArray(input.municipalities) || !Array.isArray(input.days) || !Array.isArray(input.pickupMunicipalities)
     || input.municipalities.some((m) => !(MUNICIPALITIES as readonly string[]).includes(m))
+    || input.pickupMunicipalities.some((m) => !(MUNICIPALITIES as readonly string[]).includes(m))
     || input.days.some((d) => !Number.isInteger(d) || d < 0 || d > 6)
-    || input.pointIds.some((id) => typeof id !== "string" || !UUID.test(id))
     || typeof input.timeWindow !== "string") {
     return { ok: false, error: "Revisa tus datos de ruta." };
   }
@@ -39,18 +39,12 @@ export async function saveCourierRoute(input: CourierRouteInput): Promise<Result
 
   const { error } = await supabase.from("couriers").update({
     municipalities: [...new Set(input.municipalities)],
+    // Sellers' points are their own now (20261129000200); she collects by municipality.
+    pickup_municipalities: [...new Set(input.pickupMunicipalities)],
     days: [...new Set(input.days)].toSorted(),
     time_window: input.timeWindow.trim().slice(0, 60) || null,
   }).eq("id", userId);
   if (error) return { ok: false, error: "No pudimos guardar tu ruta." };
-
-  // Replace the whole set: a courier has a handful of points.
-  const { error: clearError } = await supabase.from("courier_pickup_points").delete().eq("courier_id", userId);
-  const ids = [...new Set(input.pointIds)];
-  const { error: insertError } = clearError || ids.length === 0
-    ? { error: clearError }
-    : await supabase.from("courier_pickup_points").insert(ids.map((pointId) => ({ courier_id: userId, point_id: pointId })));
-  if (clearError || insertError) return { ok: false, error: "No pudimos guardar tus puntos de recolección." };
 
   revalidateCourierArea();
   revalidatePath("/recolectoras");

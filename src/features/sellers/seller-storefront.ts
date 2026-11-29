@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cache } from "react";
+import { formatPointLabel, type DeliveryPointDetails } from "@/features/delivery/delivery-point";
 import { feeRange, feesFromOrigin, type ZoneRateRow } from "@/features/delivery/zone-rates";
 import { getSellerAvatarUrl } from "@/features/products/public-images";
 import { demoProducts } from "@/features/products/demo-catalog";
@@ -45,19 +46,16 @@ export const getSellerPublicProfile = cache(async (slug: string): Promise<Seller
 
   const origin = profile.home_delivery_enabled ? profile.home_delivery_origin as string | null : null;
   const [{ data: points }, { data: rateRows }] = await Promise.all([
-    supabase.from("seller_delivery_points")
-      .select("point:delivery_points(name,sort_order,active)")
-      .eq("seller_id", profile.id),
+    // Her own points (20261129000200), oldest first, with where and when.
+    supabase.from("delivery_points")
+      .select("name,municipality,days,starts_at,ends_at")
+      .eq("seller_id", profile.id).eq("active", true).order("created_at"),
     origin
       ? supabase.from("delivery_zone_rates").select("origin_municipality,destination_municipality,fee_mxn").eq("origin_municipality", origin)
       : Promise.resolve({ data: [] as ZoneRateRow[] }),
   ]);
   const homeRange = origin ? feeRange(feesFromOrigin((rateRows ?? []) as ZoneRateRow[], origin)) : null;
-  type PointRow = { point: { name: string; sort_order: number; active: boolean } | null };
-  const pointNames = ((points ?? []) as unknown as PointRow[])
-    .filter((row) => row.point?.active)
-    .toSorted((left, right) => (left.point!.sort_order - right.point!.sort_order))
-    .map((row) => row.point!.name);
+  const pointNames = ((points ?? []) as DeliveryPointDetails[]).map(formatPointLabel);
 
   return {
     id: profile.id,

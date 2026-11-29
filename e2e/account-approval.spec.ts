@@ -1,30 +1,16 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { deleteAccountByEmail, loginWithEmail, sendAndEnterEmailCode } from "./support/email-auth";
 
-// One account, several activities (20261127000100). Reserved in supabase/config.toml
-// [auth.sms.test_otp] and used by no seeded account: 9 signs up, 10 is added by the admin.
-const NEW_SELLER_PHONE = "+528100000009";
-const ADDED_COURIER_PHONE = "+528100000010";
+// One account, several activities (20261127000100), with the email login (20261129000100): one
+// signs up herself, the other is added by the admin. No seeded account uses these emails; their
+// store and courier rows go with the user when it is deleted (cascade).
+const NEW_SELLER_EMAIL = "vendedora.recolectora@example.com";
+const ADDED_COURIER_EMAIL = "repartidora.agregada@example.com";
 const ADMIN_PHONE = "+528100000004";
-
-function adminHeaders() {
-  const key = process.env.E2E_SUPABASE_SECRET_KEY;
-  if (!key) throw new Error("Run through `npm run test:e2e` so the local Supabase keys are set.");
-  return { apikey: key, Authorization: `Bearer ${key}` };
-}
-
-async function deleteAccountByPhone(phone: string) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-  const headers = adminHeaders();
-  const response = await fetch(`${url}/auth/v1/admin/users?per_page=1000`, { headers });
-  const { users } = (await response.json()) as { users: { id: string; phone?: string }[] };
-  const existing = users.find((user) => user.phone === phone.replace("+", ""));
-  if (!existing) return;
-  // Her store and courier rows go with the user (cascade); products she never had.
-  await fetch(`${url}/auth/v1/admin/users/${existing.id}`, { method: "DELETE", headers });
-}
 
 async function login(page: Page, phone: string, landing: RegExp) {
   await page.goto("/login");
+  await page.getByRole("button", { name: "Entrar con mi celular (SMS)" }).click();
   await page.getByLabel("Número de celular").fill(phone);
   await page.getByRole("button", { name: "Enviar código" }).click();
   await page.getByLabel("Código de verificación").fill("123456");
@@ -40,22 +26,22 @@ async function openPanel(page: Page) {
 // Long flows across two browsers; the dev server compiles each new page on first visit.
 test.setTimeout(150_000);
 
-// One admin login shared by both flows: every login sends an SMS, and the local stack allows
-// 30 an hour for the whole suite.
+// One admin login shared by both flows: the seeded admin logs in by test SMS, and the local stack
+// allows 30 an hour for the whole suite.
 test.describe.configure({ mode: "serial" });
 let adminContext: BrowserContext;
 let admin: Page;
 
 test.beforeAll(async ({ browser }) => {
-  await deleteAccountByPhone(NEW_SELLER_PHONE);
-  await deleteAccountByPhone(ADDED_COURIER_PHONE);
+  await deleteAccountByEmail(NEW_SELLER_EMAIL);
+  await deleteAccountByEmail(ADDED_COURIER_EMAIL);
   adminContext = await browser.newContext();
   admin = await adminContext.newPage();
   await login(admin, ADMIN_PHONE, /\/panel$/);
 });
 test.afterAll(async () => {
   await adminContext?.close();
-  await deleteAccountByPhone(ADDED_COURIER_PHONE);
+  await deleteAccountByEmail(ADDED_COURIER_EMAIL);
 });
 
 test("she signs up to sell and deliver, waits for review, and gets both columns once approved", async ({ page }) => {
@@ -63,10 +49,9 @@ test("she signs up to sell and deliver, waits for review, and gets both columns 
   await page.getByRole("link", { name: "Crear cuenta" }).click();
   await page.getByLabel("Tu nombre").fill("Vendedora Recolectora");
   await page.getByLabel("Link de tu perfil de Facebook").fill("facebook.com/vendedora.recolectora");
-  await page.getByLabel("Número de celular").fill(NEW_SELLER_PHONE);
-  await page.getByRole("button", { name: "Crear cuenta" }).click();
-  await page.getByLabel("Código de verificación").fill("123456");
-  await page.getByRole("button", { name: "Verificar código" }).click();
+  await page.getByLabel("Tu WhatsApp").fill("8100000009");
+  await page.getByLabel("Tu correo").fill(NEW_SELLER_EMAIL);
+  await sendAndEnterEmailCode(page, NEW_SELLER_EMAIL, "Crear cuenta");
 
   // After the code, one question with checkboxes; buying is always on.
   await expect(page.getByText("¿Qué quieres hacer en BZRS?")).toBeVisible();
@@ -85,6 +70,8 @@ test("she signs up to sell and deliver, waits for review, and gets both columns 
   const row = admin.getByRole("listitem").filter({ hasText: "Closet de Prueba Registro" });
   await expect(row.getByText("En revisión")).toBeVisible();
   await expect(row.getByText("Registro: por su cuenta")).toBeVisible();
+  // The WhatsApp she typed at sign-up reaches her store's private settings.
+  await expect(row.getByText(/\+528100000009/)).toBeVisible();
   await expect(row.getByText("También entrega")).toBeVisible();
   await row.getByRole("button", { name: "Aprobar" }).click();
   await expect(row.getByText("Bazar aprobado")).toBeVisible();
@@ -104,11 +91,12 @@ test("she signs up to sell and deliver, waits for review, and gets both columns 
   await expect(menu.getByText("Administración del sitio")).toHaveCount(0);
 });
 
-test("an admin adds a courier by phone, who logs in already verified and sees only her deliveries", async ({ page }) => {
+test("an admin adds a courier by email, who logs in already verified and sees only her deliveries", async ({ page }) => {
   await admin.goto("/panel/admin/recolectoras");
   await admin.getByRole("button", { name: "+ Agregar persona" }).click();
   const form = admin.getByRole("form", { name: "Agregar persona" });
-  await form.getByLabel("Teléfono").fill(ADDED_COURIER_PHONE.replace("+52", ""));
+  await form.getByLabel("Correo").fill(ADDED_COURIER_EMAIL);
+  await form.getByLabel("WhatsApp").fill("8100000010");
   await form.getByLabel("Nombre", { exact: true }).fill("Repartidora Agregada");
   await expect(form.getByRole("checkbox", { name: "Entregar" })).toBeChecked();
   await form.getByRole("button", { name: "Agregar" }).click();
@@ -116,9 +104,10 @@ test("an admin adds a courier by phone, who logs in already verified and sees on
   const row = admin.getByRole("listitem").filter({ hasText: "Repartidora Agregada" });
   await expect(row.getByText("Identidad verificada")).toBeVisible();
   await expect(row.getByText("Registro: lo hizo un admin")).toBeVisible();
+  await expect(row.getByText(/\+528100000010/)).toBeVisible();
 
-  // She logs in with her phone: verified, only "Tus entregas".
-  await login(page, ADDED_COURIER_PHONE, /\/recolectora$/);
+  // She logs in with her email: verified, only "Tus entregas".
+  await loginWithEmail(page, ADDED_COURIER_EMAIL, /\/recolectora$/);
   const menu = await openPanel(page);
   await expect(menu.getByText("Tus entregas", { exact: true })).toBeVisible();
   await expect(menu.getByText("Tu bazar", { exact: true })).toHaveCount(0);
@@ -131,10 +120,10 @@ test("an admin adds a courier by phone, who logs in already verified and sees on
   await expect(account.getByRole("link", { name: "Quiero entregar" })).toHaveCount(0);
 });
 
-test("login refuses a number with no account and points to sign-up", async ({ page }) => {
-  await deleteAccountByPhone(NEW_SELLER_PHONE);
+test("login refuses an email with no account and points to sign-up", async ({ page }) => {
+  await deleteAccountByEmail(NEW_SELLER_EMAIL);
   await page.goto("/login");
-  await page.getByLabel("Número de celular").fill(NEW_SELLER_PHONE);
+  await page.getByLabel("Tu correo").fill(NEW_SELLER_EMAIL);
   await page.getByRole("button", { name: "Enviar código" }).click();
   await expect(page.getByText("Si aún no tienes cuenta, créala primero.")).toBeVisible();
 });

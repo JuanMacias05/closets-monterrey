@@ -104,6 +104,9 @@ async function getDeliveryPoints() {
   if (process.env.CATALOG_DEMO_MODE === "true") return [];
   const supabase = await createSupabaseServerClient();
   if (!supabase) return [];
-  const { data } = await supabase.from("delivery_points").select("id,name").eq("active", true).order("sort_order");
-  return data ?? [];
+  // Sellers set their own points (20261129000200), so the filter is by municipality: only the
+  // ones where some seller has a point, so no option leads to an empty catalog.
+  const { data } = await supabase.from("delivery_points").select("municipality").eq("active", true).not("seller_id", "is", null);
+  const municipalities = [...new Set((data ?? []).map((row) => row.municipality as string | null).filter((value): value is string => Boolean(value)))];
+  return municipalities.toSorted((a, b) => a.localeCompare(b, "es")).map((municipality) => ({ id: municipality, name: `Punto de entrega en ${municipality}` }));
 }

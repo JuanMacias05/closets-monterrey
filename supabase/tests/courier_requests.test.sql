@@ -4,8 +4,9 @@ select plan(60);
 -- Courier requests (20261124000100): a chosen courier must accept within 2 hours; until she
 -- does the buyer can't pay and the 24-hour payment clock doesn't run.
 --
--- Seeded: Renata (seller 1, CLABE, reaches Padre Mier) and Lupita (courier 6: Padre Mier ->
--- Monterrey and San Nicolás, $45). Added here: a second verified courier, four buyers and a
+-- Seeded: Renata (seller 1, CLABE, her own points at Padre Mier and Cuauhtémoc, both in
+-- Monterrey) and Lupita (courier 6: collects in Monterrey, delivers in Monterrey and San Nicolás,
+-- $45). Added here: a second verified courier, four buyers and a
 -- garment for each. now() is fixed for the whole transaction, so deadlines compare exactly.
 insert into auth.users (id, aud, role, phone, raw_user_meta_data) values
   ('91000000-0000-4000-8000-0000000000c2', 'authenticated', 'authenticated', '528100000190', '{"account_type":"courier","full_name":"Recolectora Dos"}'),
@@ -14,10 +15,8 @@ insert into auth.users (id, aud, role, phone, raw_user_meta_data) values
   ('91000000-0000-4000-8000-0000000000b3', 'authenticated', 'authenticated', '528100000193', '{"account_type":"buyer","full_name":"Compradora Tres","facebook_url":"https://facebook.com/compradora.tres"}'),
   ('91000000-0000-4000-8000-0000000000b4', 'authenticated', 'authenticated', '528100000194', '{"account_type":"buyer","full_name":"Compradora Cuatro","facebook_url":"https://facebook.com/compradora.cuatro"}');
 
-update public.couriers set status = 'approved', municipalities = array['Monterrey'], fee_mxn = 5000
+update public.couriers set status = 'approved', municipalities = array['Monterrey'], pickup_municipalities = array['Monterrey'], fee_mxn = 5000
 where id = '91000000-0000-4000-8000-0000000000c2';
-insert into public.courier_pickup_points (courier_id, point_id)
-values ('91000000-0000-4000-8000-0000000000c2', '60000000-0000-4000-8000-000000000001');
 
 insert into public.products (id, seller_id, slug, name, category, size, condition, price_mxn, publication_status) values
   ('92000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'pieza-solicitud-uno', 'Pieza solicitud uno', 'tops', 'M', 'new', 30000, 'published'),
@@ -86,7 +85,7 @@ select is((select count(*)::integer from public.reservations where id = (select 
 select is((select count(*)::integer from public.buyer_profiles where id = '91000000-0000-4000-8000-0000000000b1'), 0, 'Nor the buyer''s profile.');
 select is(
   (select row(store_name, buyer_municipality, pickup_points, garments, fee_mxn, fee_payment::text)::text from public.courier_request_inbox() where request_id = (select id from ids where name = 'q1')),
-  row('Closet de Renata', 'Monterrey', array['Estación Padre Mier'], array['Pieza solicitud uno'], 4500, 'with_deposit')::text,
+  row('Closet de Renata', 'Monterrey', array['Estación Cuauhtémoc (Monterrey)', 'Estación Padre Mier (Monterrey)'], array['Pieza solicitud uno'], 4500, 'with_deposit')::text,
   'Her inbox shows the store, where she collects, the municipality, the garments and her fee.'
 );
 select is((select count(*)::integer from public.courier_requests where id = (select id from ids where name = 'q1')), 1, 'She reads her own request.');

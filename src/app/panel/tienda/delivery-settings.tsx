@@ -6,16 +6,16 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 export async function DeliverySettings({ sellerId, compact = false }: { sellerId: string; compact?: boolean }) {
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
-  const [{ data: points }, { data: mine }, { data: profile }] = await Promise.all([
-    supabase.from("delivery_points").select("id,name").eq("active", true).order("sort_order"),
-    supabase.from("seller_delivery_points").select("point_id").eq("seller_id", sellerId),
+  const [{ data: points }, { data: profile }] = await Promise.all([
+    // Her own points (20261129000200); removed ones stay in the table, inactive.
+    supabase.from("delivery_points").select("id,name,municipality,days,starts_at,ends_at")
+      .eq("seller_id", sellerId).eq("active", true).order("created_at"),
     supabase.from("profiles").select("home_delivery_enabled,home_delivery_origin,home_delivery_note").eq("id", sellerId).maybeSingle(),
   ]);
   return (
     <DeliverySettingsForm
       compact={compact}
       points={points ?? []}
-      selectedPointIds={(mine ?? []).map((row) => row.point_id)}
       homeDeliveryEnabled={profile?.home_delivery_enabled ?? false}
       homeDeliveryOrigin={profile?.home_delivery_origin ?? ""}
       homeDeliveryNote={profile?.home_delivery_note ?? ""}

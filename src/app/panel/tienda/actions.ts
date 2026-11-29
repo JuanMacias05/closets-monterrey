@@ -100,14 +100,14 @@ export async function saveStoreSettings(input: StoreSettingsInput) {
 }
 
 // origin: the municipality she ships from ("" = not chosen). There is no fee here any more:
-// home delivery is priced from the zone rates admins manage (20261123000100).
-type DeliverySettingsInput = { pointIds: string[]; homeDelivery: boolean; origin: string; homeNote: string };
+// home delivery is priced from the zone rates admins manage (20261123000100). Her points are
+// saved one by one (addDeliveryPoint / removeDeliveryPoint), not here.
+type DeliverySettingsInput = { homeDelivery: boolean; origin: string; homeNote: string };
 
 // Where a seller delivers. Store-wide, not per garment: it applies to every piece she lists.
 // Editable from "Editar tienda" and from each garment's edit screen, where sellers look for it.
 export async function saveDeliverySettings(input: DeliverySettingsInput) {
-  if (!input || !Array.isArray(input.pointIds) || input.pointIds.some((id) => typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id))
-    || typeof input.homeDelivery !== "boolean" || typeof input.origin !== "string" || typeof input.homeNote !== "string"
+  if (!input || typeof input.homeDelivery !== "boolean" || typeof input.origin !== "string" || typeof input.homeNote !== "string"
     || (input.origin !== "" && !isKnownMunicipality(input.origin))) {
     return { ok: false as const, error: "Las opciones de entrega no son válidas." };
   }
@@ -127,16 +127,63 @@ export async function saveDeliverySettings(input: DeliverySettingsInput) {
   }).eq("id", sellerId);
   if (profileError) return { ok: false as const, error: "No pudimos guardar el envío a domicilio." };
 
-  // Replace the whole set: simpler than diffing, and it's a handful of rows per seller.
-  const { error: clearError } = await supabase.from("seller_delivery_points").delete().eq("seller_id", sellerId);
-  const ids = [...new Set(input.pointIds)];
-  const { error: insertError } = clearError || ids.length === 0
-    ? { error: clearError }
-    : await supabase.from("seller_delivery_points").insert(ids.map((pointId) => ({ seller_id: sellerId, point_id: pointId })));
-  if (clearError || insertError) return { ok: false as const, error: "No pudimos guardar tus puntos de entrega." };
+  revalidateDelivery();
+  return { ok: true as const };
+}
 
+function revalidateDelivery() {
   revalidatePath("/panel/tienda");
   revalidatePath("/carrito");
   revalidatePath("/");
+}
+
+const POINT_ERRORS: Record<string, string> = {
+  invalid_place: "Escribe el lugar (2 a 80 caracteres), por ejemplo \"Galerías Monterrey, entrada Liverpool\".",
+  invalid_municipality: "Elige el municipio del punto.",
+  invalid_days: "Marca al menos un día.",
+  invalid_hours: "La hora de inicio debe ser antes que la de fin.",
+  too_many_points: "Puedes tener hasta 10 puntos. Quita uno para agregar otro.",
+  not_a_seller: "Solo las tiendas pueden agregar puntos de entrega.",
+};
+
+export type DeliveryPointInput = { place: string; municipality: string; days: number[]; startsAt: string; endsAt: string };
+
+// One of the seller's own points (20261129000200): where, municipality, days and hours. The
+// database checks every field again (add_my_delivery_point); this gives the clear message first.
+export async function addDeliveryPoint(input: DeliveryPointInput) {
+  const time = /^([01]\d|2[0-3]):[0-5]\d$/;
+  if (!input || typeof input.place !== "string" || typeof input.municipality !== "string" || !Array.isArray(input.days)
+    || typeof input.startsAt !== "string" || typeof input.endsAt !== "string") {
+    return { ok: false as const, error: "Los datos del punto no son válidos." };
+  }
+  const place = input.place.trim();
+  if (place.length < 2 || place.length > 80) return { ok: false as const, error: POINT_ERRORS.invalid_place! };
+  if (!isKnownMunicipality(input.municipality)) return { ok: false as const, error: POINT_ERRORS.invalid_municipality! };
+  const days = [...new Set(input.days)];
+  if (days.length === 0 || days.some((day) => !Number.isInteger(day) || day < 0 || day > 6)) return { ok: false as const, error: POINT_ERRORS.invalid_days! };
+  // "HH:MM" compares correctly as text.
+  if (!time.test(input.startsAt) || !time.test(input.endsAt) || input.startsAt >= input.endsAt) return { ok: false as const, error: POINT_ERRORS.invalid_hours! };
+
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return { ok: false as const, error: "No está configurada la conexión con Supabase." };
+  const { error } = await supabase.rpc("add_my_delivery_point", {
+    place, municipality: input.municipality, days, starts_at: input.startsAt, ends_at: input.endsAt,
+  });
+  if (error) {
+    const code = Object.keys(POINT_ERRORS).find((key) => error.message.includes(key));
+    return { ok: false as const, error: code ? POINT_ERRORS[code]! : "No pudimos guardar el punto. Inténtalo de nuevo." };
+  }
+  revalidateDelivery();
+  return { ok: true as const };
+}
+
+// Removing deactivates it (remove_my_delivery_point): reservations already made there keep it.
+export async function removeDeliveryPoint(pointId: string) {
+  if (typeof pointId !== "string" || !/^[0-9a-f-]{36}$/i.test(pointId)) return { ok: false as const, error: "Punto no válido." };
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return { ok: false as const, error: "No está configurada la conexión con Supabase." };
+  const { error } = await supabase.rpc("remove_my_delivery_point", { point: pointId });
+  if (error) return { ok: false as const, error: "No pudimos quitar el punto. Inténtalo de nuevo." };
+  revalidateDelivery();
   return { ok: true as const };
 }

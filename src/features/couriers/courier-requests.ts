@@ -108,7 +108,7 @@ export function buyerCourierNotice(state: CourierDeliveryState, deadlineLabel: s
       return {
         tone: "warning",
         title: state.request?.status === "expired" ? "Quien recolecta no respondió" : "Quien recolecta no aceptó",
-        body: `${why} Pide a alguien más o cambia a punto fijo o envío a domicilio antes del ${deadlineLabel}; si no, tus prendas se liberan. No has pagado nada.`,
+        body: `${why} Pide a alguien más o cambia a un punto de entrega o envío a domicilio antes del ${deadlineLabel}; si no, tus prendas se liberan. No has pagado nada.`,
       };
     }
   }

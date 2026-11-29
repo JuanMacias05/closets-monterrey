@@ -33,6 +33,10 @@ export default defineConfig({
       // local secret key. No VAPID keys here, so no push is actually sent.
       CRON_WEBHOOK_SECRET: "e2e-cron-webhook-secret-0123456789",
       SUPABASE_SECRET_KEY: process.env.E2E_SUPABASE_SECRET_KEY ?? "",
+      // Everyone logs in by email code; the SMS login stays behind this flag (login-methods.ts).
+      // On here so the specs that log in the seeded accounts (made with a test phone) keep using
+      // the free fixed codes of [auth.sms.test_otp] instead of one email each.
+      NEXT_PUBLIC_PHONE_LOGIN_ENABLED: "true",
     },
   },
 });

@@ -5,22 +5,17 @@ export const metadata = { title: "Mi ruta | BZRS" };
 
 export default async function CourierRoutePage() {
   const { viewer, supabase } = await requireCourier("/recolectora/ruta");
-  const [{ data: courier }, { data: myPoints }, { data: points }] = await Promise.all([
-    supabase.from("couriers").select("municipalities,days,time_window").eq("id", viewer.userId).single(),
-    supabase.from("courier_pickup_points").select("point_id").eq("courier_id", viewer.userId),
-    supabase.from("delivery_points").select("id,name").eq("active", true).order("sort_order"),
-  ]);
+  const { data: courier } = await supabase.from("couriers").select("municipalities,pickup_municipalities,days,time_window").eq("id", viewer.userId).single();
 
   return (
     <section>
       <h1 className="font-serif text-3xl tracking-tight text-stone-900">Mi ruta</h1>
-      <p className="mt-2 mb-6 max-w-2xl text-sm text-stone-600">La clientela te puede pedir si entregas en su municipio y recoges en un punto al que llega la tienda.</p>
+      <p className="mt-2 mb-6 max-w-2xl text-sm text-stone-600">La clientela te puede pedir si entregas en su municipio y la tienda tiene un punto en un municipio donde recoges.</p>
       <CourierRouteForm
         municipalities={courier?.municipalities ?? []}
         days={courier?.days ?? []}
         timeWindow={courier?.time_window ?? ""}
-        pointIds={(myPoints ?? []).map((row) => row.point_id)}
-        points={points ?? []}
+        pickupMunicipalities={courier?.pickup_municipalities ?? []}
       />
     </section>
   );

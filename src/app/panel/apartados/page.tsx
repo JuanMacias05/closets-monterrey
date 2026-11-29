@@ -7,6 +7,7 @@ import { ChatLink } from "@/components/chat/conversation-list";
 import { ProofPurgedNote } from "@/components/shop/proof-purged-note";
 import { conversationLinks } from "@/features/chat/chat-data";
 import { canPayDeposit, courierDeliveryState, type CourierRequestRow } from "@/features/couriers/courier-requests";
+import { formatPointLabel, type DeliveryPointDetails } from "@/features/delivery/delivery-point";
 import { formatPriceMXN } from "@/features/products/format-price";
 import { RESERVATION_STATUS_LABELS, TRUST_LABELS, TRUST_STYLES } from "@/features/shop/reservation-labels";
 import { deliveryFeeChange, deliveryGroup, sellerBalanceAtDelivery } from "@/features/shop/reservation-money";
@@ -20,7 +21,7 @@ type ReservationRow = {
   expires_at: string; created_at: string;
   delivery_method: string; delivery_address: string | null; delivery_fee_mxn: number; delivery_status: string;
   delivery_fee_estimate_mxn: number | null; delivery_origin_municipality: string | null; delivery_fee_adjusted_at: string | null;
-  point: { name: string } | null;
+  point: DeliveryPointDetails | null;
   courier_fee_payment: string | null; courier_whatsapp: string | null; buyer_municipality: string | null;
   courier: { full_name: string } | null;
   courier_id: string | null; courier_accepted_at: string | null;
@@ -48,7 +49,7 @@ export default async function SellerReservationsPage({ searchParams }: { searchP
 
   await supabase.rpc("release_expired_reservations");
   const { data: rows, error } = await supabase.from("reservations")
-    .select("id,buyer_id,status,items_total_mxn,deposit_percent,deposit_mxn,expires_at,created_at,delivery_method,delivery_address,delivery_fee_mxn,delivery_status,point:delivery_points(name),courier_fee_payment,courier_whatsapp,buyer_municipality,courier:couriers(full_name),courier_id,courier_accepted_at,requests:courier_requests(id,status,requested_at,expires_at,resolved_at,rejection_reason,courier_id,courier:couriers(full_name)),items:reservation_items(price_mxn,product:products(name,slug)),proof_path,proof_method,proof_reference,proof_submitted_at,proof_rejected_at,proof_rejection_reason,proof_purged_at,delivery_fee_estimate_mxn,delivery_origin_municipality,delivery_fee_adjusted_at")
+    .select("id,buyer_id,status,items_total_mxn,deposit_percent,deposit_mxn,expires_at,created_at,delivery_method,delivery_address,delivery_fee_mxn,delivery_status,point:delivery_points(name,municipality,days,starts_at,ends_at),courier_fee_payment,courier_whatsapp,buyer_municipality,courier:couriers(full_name),courier_id,courier_accepted_at,requests:courier_requests(id,status,requested_at,expires_at,resolved_at,rejection_reason,courier_id,courier:couriers(full_name)),items:reservation_items(price_mxn,product:products(name,slug)),proof_path,proof_method,proof_reference,proof_submitted_at,proof_rejected_at,proof_rejection_reason,proof_purged_at,delivery_fee_estimate_mxn,delivery_origin_municipality,delivery_fee_adjusted_at")
     .eq("seller_id", user.id)
     .order("created_at", { ascending: false })
     .limit(100);
@@ -114,9 +115,9 @@ export default async function SellerReservationsPage({ searchParams }: { searchP
         )}
         <p className="mt-1 text-sm text-stone-700">
           <strong>Entrega:</strong>{" "}
-          {reservation.delivery_method === "pickup_point" ? `Punto fijo · ${reservation.point?.name ?? ""}`
+          {reservation.delivery_method === "pickup_point" ? `Punto de entrega · ${reservation.point ? formatPointLabel(reservation.point) : ""}`
             : reservation.delivery_method === "home_delivery" ? `A domicilio${reservation.buyer_municipality ? ` en ${reservation.buyer_municipality}` : ""} (envío ${formatPriceMXN(reservation.delivery_fee_mxn)}) · ${reservation.delivery_address ?? ""}`
-            : reservation.delivery_method === "courier" ? `${reservation.courier?.full_name ?? "Recolección"} (recolección) la recoge contigo en un punto fijo y la lleva a ${reservation.buyer_municipality ?? ""}${reservation.courier_fee_payment === "with_deposit" ? `; su tarifa (${formatPriceMXN(reservation.delivery_fee_mxn)}) viene en el anticipo: págasela tú` : ""}`
+            : reservation.delivery_method === "courier" ? `${reservation.courier?.full_name ?? "Recolección"} (recolección) la recoge contigo en uno de tus puntos y la lleva a ${reservation.buyer_municipality ?? ""}${reservation.courier_fee_payment === "with_deposit" ? `; su tarifa (${formatPriceMXN(reservation.delivery_fee_mxn)}) viene en el anticipo: págasela tú` : ""}`
             : "Acordar por WhatsApp"}
           {reservation.status === "confirmed" && reservation.delivery_status === "picked_up" && " · En recolección"}
           {reservation.status === "confirmed" && reservation.delivery_status === "on_the_way" && " · En camino"}

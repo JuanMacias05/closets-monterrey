@@ -1,7 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
+import { deleteAccountByEmail, sendAndEnterEmailCode } from "./support/email-auth";
 
-// Reserved in supabase/config.toml [auth.sms.test_otp]; no seeded account uses it.
-const BUYER_PHONE = "+528100000008";
+// The shopper signs up by email like everyone else (20261129000100); no seeded account uses it.
+const BUYER_EMAIL = "compradora.prueba@example.com";
 const SELLER_PHONE = "+528100000001"; // Closet de Renata: CLABE, Padre Mier/Cuauhtémoc and home delivery
 const SELLER_ID = "10000000-0000-4000-8000-000000000001";
 const ADMIN_PHONE = "+528100000004";
@@ -23,9 +24,7 @@ function adminHeaders() {
 async function resetFixtures() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
   const headers = adminHeaders();
-  const { users } = (await (await fetch(`${url}/auth/v1/admin/users?per_page=1000`, { headers })).json()) as { users: { id: string; phone?: string }[] };
-  const buyer = users.find((user) => user.phone === BUYER_PHONE.replace("+", ""));
-  if (buyer) await fetch(`${url}/auth/v1/admin/users/${buyer.id}`, { method: "DELETE", headers });
+  await deleteAccountByEmail(BUYER_EMAIL);
   // A run that failed mid-way leaves the garment held by an open reservation; drop the hold
   // so the next run can reserve it again.
   await fetch(`${url}/rest/v1/reservation_items?product_id=eq.${PRODUCT_ID}&active=eq.true`, { method: "PATCH", headers, body: JSON.stringify({ active: false }) });
@@ -44,6 +43,7 @@ async function setSellerOxxoCard(card: string | null) {
 
 async function signIn(page: Page, phone: string) {
   await page.goto("/login");
+  await page.getByRole("button", { name: "Entrar con mi celular (SMS)" }).click();
   await page.getByLabel("Número de celular").fill(phone);
   await page.getByRole("button", { name: "Enviar código" }).click();
   await enterCode(page);
@@ -70,11 +70,13 @@ test("a shopper saves a favorite, reserves from her cart and the seller complete
 
   await page.getByLabel("Tu nombre").fill("Compradora Prueba");
   await page.getByLabel("Link de tu perfil de Facebook").fill("facebook.com/compradora.prueba");
-  await page.getByLabel("Número de celular").fill(BUYER_PHONE);
-  await page.getByRole("button", { name: "Crear cuenta" }).click();
-  await enterCode(page);
+  await page.getByLabel("Tu WhatsApp").fill("8100000008");
+  await page.getByLabel("Tu correo").fill(BUYER_EMAIL);
+  await sendAndEnterEmailCode(page, BUYER_EMAIL, "Crear cuenta");
   await page.getByRole("button", { name: "Crear mi cuenta" }).click();
-  await expect(page).toHaveURL(new RegExp(`/prendas/${PRODUCT_SLUG}$`));
+  // Same 20 s as the other sign-up specs: "Crear mi cuenta" is a server action that revalidates
+  // the whole layout, and on a cold dev server it can outlast the default 5 s.
+  await expect(page).toHaveURL(new RegExp(`/prendas/${PRODUCT_SLUG}$`), { timeout: 20_000 });
 
   await page.getByRole("button", { name: `Agregar ${PRODUCT_NAME} a favoritos` }).click();
   await expect(page.getByRole("button", { name: `Quitar ${PRODUCT_NAME} de favoritos` })).toBeVisible();
@@ -91,12 +93,13 @@ test("a shopper saves a favorite, reserves from her cart and the seller complete
   await expect(page.getByRole("radio", { name: "No, gracias" })).toBeChecked();
   await page.getByRole("radio", { name: /Estación Padre Mier/ }).check();
   await page.getByRole("button", { name: "Continuar al anticipo" }).click();
-  await expect(page.getByText("Entrega: Punto fijo · Estación Padre Mier")).toBeVisible();
+  // Renata's own point (seed): where, municipality, days and hours.
+  await expect(page.getByText("Entrega: Punto de entrega · Estación Padre Mier (Monterrey) · Lun, Mié y Vie, 4:00 p. m. a 7:00 p. m.")).toBeVisible();
   await page.getByRole("button", { name: /Apartar · anticipo \$84\.00 MXN/ }).click();
   await expect(page).toHaveURL(/\/cuenta/);
   await expect(page.getByText("Esperando anticipo")).toBeVisible();
   await expect(page.getByText("000000000000000000")).toBeVisible();
-  await expect(page.getByText("Punto fijo · Estación Padre Mier")).toBeVisible();
+  await expect(page.getByText(/Punto de entrega · Estación Padre Mier \(Monterrey\) · Lun, Mié y Vie/)).toBeVisible();
   // The seller gets no automatic notice; the buyer's prefilled WhatsApp message is how she learns.
   const notice = decodeURIComponent((await page.getByRole("link", { name: "Avisarle por WhatsApp" }).getAttribute("href")) ?? "");
   expect(notice).toMatch(/^https:\/\/wa\.me\/528100000001\?text=/);
@@ -120,6 +123,8 @@ test("a shopper saves a favorite, reserves from her cart and the seller complete
   await seller.goto("/panel/apartados");
   const card = seller.getByRole("listitem").filter({ hasText: "Compradora Prueba" }).first();
   await expect(card.getByText("Sin historial")).toBeVisible();
+  // She signed up by email; the WhatsApp she typed is how the seller reaches her.
+  await expect(card.getByRole("link", { name: "WhatsApp +528100000008" })).toHaveAttribute("href", "https://wa.me/528100000008");
   await expect(card.getByText("Revisar comprobante", { exact: true })).toBeVisible();
   await expect(card.getByText("Pagó en efectivo en OXXO")).toBeVisible();
   await expect(card.getByText("4718203")).toBeVisible();

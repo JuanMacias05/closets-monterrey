@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 async function loginAsSeller(page: Page) {
   await page.goto("/login");
+  await page.getByRole("button", { name: "Entrar con mi celular (SMS)" }).click();
   await page.getByLabel("Número de celular").fill("+528100000002");
   await page.getByRole("button", { name: "Enviar código" }).click();
   await page.getByLabel("Código de verificación").fill("123456");

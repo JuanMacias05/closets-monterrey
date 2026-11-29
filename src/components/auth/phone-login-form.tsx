@@ -4,8 +4,11 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatNationalMX, nationalDigitsMX, normalizePhoneE164 } from "@/features/auth/phone-number";
 import { isValidFacebookUrl, normalizeFacebookUrl } from "@/features/shop/facebook-url";
+import { landingPathFor } from "@/features/auth/landing-path";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
+// SMS login, off unless NEXT_PUBLIC_PHONE_LOGIN_ENABLED=true (see login-methods.ts); email is
+// the default (email-login-form.tsx).
 // "login" refuses unknown numbers so a typo doesn't silently create a second account.
 // "buyer-signup" creates a shopper (name + Facebook link, no approval needed).
 // "seller-signup" creates a pending seller who can't sell until an admin approves her from
@@ -140,21 +143,7 @@ export function PhoneLoginForm({ mode = "login", nextPath, onVerified }: {
         onVerified();
         return;
       }
-      // Sellers and admins land on the panel (which also explains a pending or suspended store),
-      // couriers on their deliveries, everyone else on her account. Filter by the account's own
-      // id: a seller can also read the buyer rows of people who reserved from her.
-      let destination = nextPath;
-      const userId = verified.user?.id;
-      if (!destination) {
-        const [{ data: store }, { data: admin }, { data: courier }] = userId
-          ? await Promise.all([
-            supabase.from("profiles").select("id").eq("id", userId).maybeSingle(),
-            supabase.from("admins").select("user_id").eq("user_id", userId).maybeSingle(),
-            supabase.from("couriers").select("id").eq("id", userId).maybeSingle(),
-          ])
-          : [{ data: null }, { data: null }, { data: null }];
-        destination = store || admin ? "/panel" : courier ? "/recolectora" : "/cuenta";
-      }
+      const destination = nextPath ?? await landingPathFor(supabase, verified.user?.id);
       router.replace(destination);
       router.refresh();
     } catch {

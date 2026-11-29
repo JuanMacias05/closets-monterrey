@@ -31,7 +31,7 @@ export function DeliveryStep({ idPrefix, options, draft, onChange, excludedCouri
       {offersCourier && (
         <fieldset>
           <legend className="font-condensed text-base font-bold uppercase text-stone-900">¿Necesitas recolección?</legend>
-          <p className="mt-1 text-sm text-stone-600">Una persona verificada recoge tus prendas en la tienda, en un punto fijo, y te las lleva a tu municipio. Acepta o rechaza cada entrega. <Link href="/recolectoras" className="text-pine underline underline-offset-4">Ver quién entrega</Link></p>
+          <p className="mt-1 text-sm text-stone-600">Una persona verificada recoge tus prendas en uno de los puntos de la tienda y te las lleva a tu municipio. Acepta o rechaza cada entrega. <Link href="/recolectoras" className="text-pine underline underline-offset-4">Ver quién entrega</Link></p>
           <div className="mt-2 flex flex-col sm:flex-row sm:gap-6">
             <label className={radio}>
               <input type="radio" name={`${idPrefix}-wants-courier`} checked={!wantsCourier} onChange={() => set({ wantsCourier: false })} className="size-4 accent-pine" />
@@ -74,7 +74,7 @@ function SellerOptions({ idPrefix, options, draft, set }: { idPrefix: string; op
         {options.points.map((point) => (
           <label key={point.id} className={radio}>
             <input type="radio" name={`${idPrefix}-delivery`} value={`point:${point.id}`} checked={draft.choice === `point:${point.id}`} onChange={(event) => set({ choice: event.target.value })} className="size-4 accent-pine" />
-            <span>Punto fijo: <strong>{point.name}</strong> <span className="text-stone-600">· sin costo</span></span>
+            <span>Punto de entrega: <strong>{point.name}</strong> <span className="text-stone-600">· sin costo</span></span>
           </label>
         ))}
         {options.homeDelivery && (

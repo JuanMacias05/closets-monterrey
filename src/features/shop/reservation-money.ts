@@ -63,11 +63,11 @@ export function deliveryFeeChange(reservation: DeliveryFeeInput): { fromMxn: num
 
 export type DeliveryGroupInput = { delivery_method: string; point: { name: string } | null; courier: { full_name: string } | null };
 
-// One key per hand-off the seller has to plan for: each fixed point, each courier, home
+// One key per hand-off the seller has to plan for: each of her points, each courier, home
 // delivery, and "arranged by WhatsApp". Used as the ?entrega= filter on /panel/apartados.
 export function deliveryGroup(reservation: DeliveryGroupInput): { key: string; label: string } {
   if (reservation.delivery_method === "pickup_point") {
-    const name = reservation.point?.name ?? "Punto fijo";
+    const name = reservation.point?.name ?? "Punto de entrega";
     return { key: `punto:${name}`, label: name };
   }
   if (reservation.delivery_method === "courier") {

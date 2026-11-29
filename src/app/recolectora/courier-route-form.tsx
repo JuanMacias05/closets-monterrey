@@ -6,8 +6,7 @@ import { saveCourierRoute } from "@/app/recolectora/actions";
 import { MUNICIPALITIES, WEEKDAYS } from "@/features/couriers/constants";
 
 type Props = {
-  municipalities: string[]; days: number[]; timeWindow: string;
-  pointIds: string[]; points: { id: string; name: string }[];
+  municipalities: string[]; days: number[]; timeWindow: string; pickupMunicipalities: string[];
 };
 
 function toggle<T>(list: T[], value: T, on: boolean) {
@@ -20,7 +19,7 @@ export function CourierRouteForm(props: Props) {
   const [municipalities, setMunicipalities] = useState(props.municipalities);
   const [days, setDays] = useState(props.days);
   const [timeWindow, setTimeWindow] = useState(props.timeWindow);
-  const [pointIds, setPointIds] = useState(props.pointIds);
+  const [pickupMunicipalities, setPickupMunicipalities] = useState(props.pickupMunicipalities);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -28,7 +27,7 @@ export function CourierRouteForm(props: Props) {
     event.preventDefault();
     setBusy(true);
     setMessage(null);
-    const result = await saveCourierRoute({ municipalities, days, timeWindow, pointIds });
+    const result = await saveCourierRoute({ municipalities, days, timeWindow, pickupMunicipalities });
     setMessage(result.ok ? { ok: true, text: "Ruta guardada." } : { ok: false, text: result.error });
     if (result.ok) router.refresh();
     setBusy(false);
@@ -38,12 +37,13 @@ export function CourierRouteForm(props: Props) {
   return (
     <form onSubmit={submit} className="space-y-6">
       <fieldset>
-        <legend className="text-xs uppercase tracking-[0.14em] text-stone-600">Dónde recoges (puntos fijos)</legend>
+        <legend className="text-xs uppercase tracking-[0.14em] text-stone-600">Municipios donde recoges</legend>
+        <p className="mt-1 text-xs text-stone-600">Recoges en los puntos que cada tienda tiene en estos municipios.</p>
         <div className="mt-2 grid gap-1 sm:grid-cols-2">
-          {props.points.map((point) => (
-            <label key={point.id} className={check}>
-              <input type="checkbox" checked={pointIds.includes(point.id)} onChange={(event) => setPointIds(toggle(pointIds, point.id, event.target.checked))} className="size-4 accent-pine" />
-              {point.name}
+          {MUNICIPALITIES.map((name) => (
+            <label key={name} className={check}>
+              <input type="checkbox" aria-label={`Recojo en ${name}`} checked={pickupMunicipalities.includes(name)} onChange={(event) => setPickupMunicipalities(toggle(pickupMunicipalities, name, event.target.checked))} className="size-4 accent-pine" />
+              {name}
             </label>
           ))}
         </div>

@@ -1,10 +1,12 @@
 import { expect, test } from "./fixtures";
 
-test("login page shows the phone form without sending it", async ({ page }) => {
+// Login is by email code since 20261129000100; the SMS form only shows if
+// NEXT_PUBLIC_PHONE_LOGIN_ENABLED is on, so the smoke checks the email form.
+test("login page shows the email form without sending it", async ({ page }) => {
   await page.goto("/login");
 
   await expect(page.getByRole("heading", { name: "Entra a BZRS." })).toBeVisible();
-  await expect(page.getByLabel("Número de celular")).toBeVisible();
+  await expect(page.getByLabel("Tu correo")).toBeVisible();
   await expect(page.getByRole("button", { name: "Enviar código" })).toBeEnabled();
 });
 

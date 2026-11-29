@@ -76,7 +76,7 @@ const RESERVE_ERRORS: Record<string, string> = {
   delivery_locked: "La entrega de este apartado ya quedó y no se puede cambiar.",
   courier_unchanged: "Ya le pediste a esa persona; espera su respuesta o elige otra.",
   courier_declined: "Esa persona ya no puede llevar este pedido. Elige otra o cambia de entrega.",
-  too_many_courier_requests: "Ya pediste recolección 3 veces para este apartado. Elige punto fijo o envío a domicilio.",
+  too_many_courier_requests: "Ya pediste recolección 3 veces para este apartado. Elige un punto de entrega o envío a domicilio.",
 };
 
 function reserveError(message: string) {

@@ -1,6 +1,6 @@
 import { BrandWordmark } from "@/components/brand/brand-wordmark";
 import Link from "next/link";
-import { PhoneLoginForm } from "@/components/auth/phone-login-form";
+import { LoginSwitch } from "@/components/auth/login-switch";
 import { safeNextPath } from "@/features/auth/next-path";
 
 export const metadata = { title: "Iniciar sesión | BZRS" };
@@ -19,8 +19,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </Link>
         </div>
         <h1 className="mt-10 font-serif text-3xl tracking-tight text-stone-900">Entra a BZRS.</h1>
-        <p className="mt-3 text-sm leading-6 text-stone-600">Escribe tu celular y te mandamos un código por SMS.</p>
-        <PhoneLoginForm nextPath={nextPath} />
+        <LoginSwitch nextPath={nextPath} />
         {/* One sign-up link: /registro is where a shopper, seller or courier picks her account type. */}
         <p className="mt-7 border-t border-stone-100 pt-5 text-center text-sm leading-5 text-stone-600">
           ¿No tienes cuenta? <Link href={signUpHref} className="font-medium text-pine underline underline-offset-4">Crear cuenta</Link>

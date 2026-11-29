@@ -6,7 +6,7 @@ import { safeNextPath } from "@/features/auth/next-path";
 export const metadata = { title: "Crear cuenta | BZRS" };
 
 // One sign-up for everyone: the account buys; selling and delivering are checkboxes after the
-// SMS code (they start pending). ?next= still brings her back where she was.
+// email code (they start pending). ?next= still brings her back where she was.
 export default async function SignUpPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
   const nextPath = safeNextPath(params.next);

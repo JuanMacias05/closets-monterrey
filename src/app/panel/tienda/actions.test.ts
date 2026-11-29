@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { saveDeliverySettings, saveStoreSettings } from "@/app/panel/tienda/actions";
+import { addDeliveryPoint, saveDeliverySettings, saveStoreSettings } from "@/app/panel/tienda/actions";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient: vi.fn() }));
@@ -91,14 +91,14 @@ describe("saveDeliverySettings", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("refuses home delivery without the municipality she ships from, before touching the database", async () => {
-    const result = await saveDeliverySettings({ pointIds: [], homeDelivery: true, origin: "", homeNote: "" });
+    const result = await saveDeliverySettings({ homeDelivery: true, origin: "", homeNote: "" });
 
     expect(result).toMatchObject({ ok: false, error: expect.stringContaining("desde qué municipio envías") });
     expect(createSupabaseServerClient).not.toHaveBeenCalled();
   });
 
   it("refuses an origin outside the known municipalities", async () => {
-    const result = await saveDeliverySettings({ pointIds: [], homeDelivery: true, origin: "Saltillo", homeNote: "" });
+    const result = await saveDeliverySettings({ homeDelivery: true, origin: "Saltillo", homeNote: "" });
 
     expect(result.ok).toBe(false);
     expect(createSupabaseServerClient).not.toHaveBeenCalled();
@@ -106,16 +106,48 @@ describe("saveDeliverySettings", () => {
 
   it("saves the origin instead of a fee", async () => {
     const { supabase, updates } = createMockSupabase();
-    const deletes = { eq: vi.fn().mockResolvedValue({ error: null }) };
-    const from = supabase.from;
-    supabase.from = vi.fn((table: string) => (table === "seller_delivery_points" ? { delete: vi.fn(() => deletes) } : from(table))) as never;
     vi.mocked(createSupabaseServerClient).mockResolvedValue(supabase as never);
 
-    const result = await saveDeliverySettings({ pointIds: [], homeDelivery: true, origin: "Apodaca", homeNote: " Solo Apodaca " });
+    const result = await saveDeliverySettings({ homeDelivery: true, origin: "Apodaca", homeNote: " Solo Apodaca " });
 
     expect(result).toEqual({ ok: true });
     expect(updates).toEqual([
       { table: "profiles", values: { home_delivery_enabled: true, home_delivery_origin: "Apodaca", home_delivery_note: "Solo Apodaca" } },
     ]);
+  });
+});
+
+describe("addDeliveryPoint", () => {
+  beforeEach(() => vi.clearAllMocks());
+  const point = { place: " Galerías Monterrey, entrada Liverpool ", municipality: "Monterrey", days: [1, 3, 3], startsAt: "16:00", endsAt: "19:00" };
+
+  it.each([
+    [{ ...point, place: "G" }, "Escribe el lugar"],
+    [{ ...point, municipality: "Saltillo" }, "Elige el municipio"],
+    [{ ...point, days: [] }, "Marca al menos un día"],
+    [{ ...point, days: [7] }, "Marca al menos un día"],
+    [{ ...point, startsAt: "19:00", endsAt: "16:00" }, "antes que la de fin"],
+    [{ ...point, endsAt: "25:00" }, "antes que la de fin"],
+  ])("refuses %o before touching the database", async (input, message) => {
+    const result = await addDeliveryPoint(input);
+
+    expect(result).toMatchObject({ ok: false, error: expect.stringContaining(message) });
+    expect(createSupabaseServerClient).not.toHaveBeenCalled();
+  });
+
+  it("sends the trimmed place and each day once", async () => {
+    const rpc = vi.fn().mockResolvedValue({ error: null });
+    vi.mocked(createSupabaseServerClient).mockResolvedValue({ rpc } as never);
+
+    expect(await addDeliveryPoint(point)).toEqual({ ok: true });
+    expect(rpc).toHaveBeenCalledWith("add_my_delivery_point", {
+      place: "Galerías Monterrey, entrada Liverpool", municipality: "Monterrey", days: [1, 3], starts_at: "16:00", ends_at: "19:00",
+    });
+  });
+
+  it("explains the 10-point limit the database enforces", async () => {
+    vi.mocked(createSupabaseServerClient).mockResolvedValue({ rpc: vi.fn().mockResolvedValue({ error: { message: "too_many_points" } }) } as never);
+
+    expect(await addDeliveryPoint(point)).toMatchObject({ ok: false, error: expect.stringContaining("hasta 10 puntos") });
   });
 });

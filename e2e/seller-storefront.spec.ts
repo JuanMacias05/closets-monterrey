@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// Renata (seed) reaches Estación Padre Mier and Estación Cuauhtémoc and delivers home from
+// Renata (seed) has her own points at Estación Padre Mier and Estación Cuauhtémoc and delivers home from
 // Monterrey, priced by the zone rates (seeded placeholders: $60 same municipality, $100 other).
 test("a garment shows where its seller delivers and links to her storefront", async ({ page }) => {
   await page.goto("/prendas/top-satin-marfil");
