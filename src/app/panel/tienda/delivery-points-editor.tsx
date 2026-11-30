@@ -42,7 +42,9 @@ export function DeliveryPointsEditor({ points }: { points: (DeliveryPointDetails
     setBusy(false);
   }
 
-  async function remove(pointId: string) {
+  async function remove(pointId: string, name: string) {
+    // Quick to undo by adding it again, but buyers stop seeing it at once: ask first.
+    if (!window.confirm(`¿Quitar "${name}" de tus puntos de entrega?`)) return;
     setBusy(true);
     setMessage(null);
     const result = await removeDeliveryPoint(pointId);
@@ -62,7 +64,7 @@ export function DeliveryPointsEditor({ points }: { points: (DeliveryPointDetails
                 <p className="font-medium text-stone-900">{point.name}</p>
                 <p className="text-stone-600">{point.municipality} · {formatPointSchedule(point)}</p>
               </div>
-              <button type="button" disabled={busy} onClick={() => remove(point.id)} aria-label={`Quitar ${point.name}`} className="min-h-11 text-xs uppercase tracking-[0.12em] text-stone-600 underline underline-offset-4 disabled:opacity-60">Quitar</button>
+              <button type="button" disabled={busy} onClick={() => remove(point.id, point.name)} aria-label={`Quitar ${point.name}`} className="min-h-11 text-xs uppercase tracking-[0.12em] text-stone-600 underline underline-offset-4 disabled:opacity-60">Quitar</button>
             </li>
           ))}
         </ul>
@@ -74,9 +76,9 @@ export function DeliveryPointsEditor({ points }: { points: (DeliveryPointDetails
         <form onSubmit={add} aria-label="Agregar punto de entrega" className="space-y-4 border border-stone-200 p-4">
           <div>
             <label htmlFor="point-place" className={label}>Lugar</label>
-            <input id="point-place" value={place} onChange={(event) => setPlace(event.target.value)} maxLength={80} required placeholder="Ej. Galerías Monterrey, entrada Liverpool" className="mt-1 min-h-11 w-full border-b border-stone-400 bg-transparent px-1 text-base outline-none focus:border-stone-900" />
+            <input id="point-place" value={place} onChange={(event) => setPlace(event.target.value)} maxLength={80} required placeholder="Ej. Galerías Monterrey" className="mt-1 min-h-11 w-full border-b border-stone-400 bg-transparent px-1 text-base outline-none focus:border-stone-900" />
           </div>
-          <MunicipalitySelect id="point-municipality" label="Municipio" value={municipality} onChange={setMunicipality} placeholder="Elige el municipio" />
+          <MunicipalitySelect id="point-municipality" label="Municipio" value={municipality} onChange={setMunicipality} placeholder="Elige el municipio" required />
           <fieldset>
             <legend className={label}>Días</legend>
             <div className="mt-1 flex flex-wrap gap-x-4">
@@ -98,6 +100,8 @@ export function DeliveryPointsEditor({ points }: { points: (DeliveryPointDetails
               <input id="point-ends" type="time" value={endsAt} onChange={(event) => setEndsAt(event.target.value)} required className="mt-1 min-h-11 w-full border border-stone-300 bg-white px-2 text-sm" />
             </div>
           </div>
+          {/* Above the button, not below: on a phone the bottom of the form is under the fold. */}
+          {message && !message.ok && <p role="alert" className="text-sm text-red-700">{message.text}</p>}
           <div className="flex flex-wrap items-center gap-4">
             <button type="submit" disabled={busy} className={PRIMARY_BUTTON_CLASS}>{busy ? "Guardando…" : "Agregar punto"}</button>
             {points.length > 0 && <button type="button" disabled={busy} onClick={() => { setAdding(false); setMessage(null); }} className="min-h-11 text-xs uppercase tracking-[0.12em] text-stone-600 underline underline-offset-4">Cancelar</button>}
@@ -106,7 +110,7 @@ export function DeliveryPointsEditor({ points }: { points: (DeliveryPointDetails
       ) : (
         <button type="button" onClick={() => { setAdding(true); setMessage(null); }} className="min-h-11 text-sm font-medium text-pine underline underline-offset-4">+ Agregar punto</button>
       )}
-      {message && <p role={message.ok ? "status" : "alert"} className={`text-sm ${message.ok ? "text-pine" : "text-red-700"}`}>{message.text}</p>}
+      {message && (message.ok || !adding) && <p role={message.ok ? "status" : "alert"} className={`text-sm ${message.ok ? "text-pine" : "text-red-700"}`}>{message.text}</p>}
     </div>
   );
 }

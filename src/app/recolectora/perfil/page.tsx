@@ -2,6 +2,7 @@ import { CourierFeeForm } from "@/app/recolectora/courier-fee-form";
 import { CourierCard } from "@/components/couriers/courier-card";
 import { getCourierDirectory } from "@/features/couriers/directory";
 import { requireCourier } from "@/features/couriers/require-courier";
+import { formatPhoneE164 } from "@/features/auth/phone-number";
 
 export const metadata = { title: "Mi perfil | BZRS" };
 
@@ -25,7 +26,7 @@ export default async function CourierProfilePage() {
         <dt className="text-stone-600">Nombre</dt><dd className="text-stone-900">{courier?.full_name}</dd>
         <dt className="text-stone-600">Estado</dt>
         <dd><span className={`px-2 py-0.5 font-condensed text-sm font-bold uppercase ${courier?.status === "approved" ? "bg-pine text-white" : "bg-stone-100 text-stone-800"}`}>{STATUS_LABELS[courier?.status ?? ""] ?? courier?.status}</span></dd>
-        <dt className="text-stone-600">Celular</dt><dd className="text-stone-900">{privateRow?.phone_e164 ?? "—"} <span className="text-stone-600">· solo lo ven la tienda y tu cliente de una entrega que aceptaste</span></dd>
+        <dt className="text-stone-600">WhatsApp</dt><dd className="text-stone-900">{privateRow?.phone_e164 ? formatPhoneE164(privateRow.phone_e164) : "—"} <span className="text-stone-600">· solo lo ven la tienda y tu cliente de una entrega que aceptaste</span></dd>
       </dl>
       <p className="mt-2 text-xs text-stone-600">Para cambiar tu nombre, escribe a la administración: es el que verificaron con tu identificación.</p>
 

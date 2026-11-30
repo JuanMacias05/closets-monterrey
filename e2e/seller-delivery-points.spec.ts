@@ -47,6 +47,8 @@ test("a seller adds her own point with days and hours, buyers see it, and she re
   await expect(page.getByText(`${PLACE} (San Pedro Garza García) · Mar y Sáb, 10:00 a. m. a 1:30 p. m.`)).toBeVisible({ timeout: 20_000 });
 
   await page.goto("/panel/tienda");
+  // Removing asks first: buyers stop seeing the point at once.
+  page.once("dialog", (dialog) => dialog.accept());
   await settings.getByRole("button", { name: `Quitar ${PLACE}` }).click();
   await expect(settings.getByText("Punto quitado.")).toBeVisible({ timeout: 15_000 });
   await expect(settings.getByText("Aún no tienes puntos.")).toBeVisible();

@@ -5,10 +5,11 @@
 // Meta). A privacy notice with a placeholder for its responsible party doesn't meet Mexican
 // data-protection law, which requires the notice to name who is responsible and how to reach them.
 export const LEGAL_CONTACT = {
-  responsibleName: "[Nombre completo de la persona responsable]",
-  email: "[correo@ejemplo.com]",
+  responsibleName: "Juan Carlos Macías",
+  email: "juanmacias811028@gmail.com",
   city: "Monterrey, Nuevo León, México",
-  lastUpdated: "18 de noviembre de 2026",
+  // Login moved to email and sellers set their own delivery points (2026-11-29).
+  lastUpdated: "29 de noviembre de 2026",
 } as const;
 
 export const LEGAL_CONTACT_IS_PLACEHOLDER = LEGAL_CONTACT.email.startsWith("[");

@@ -27,7 +27,7 @@ export function AccountActions({ accountId, storeName, status, isSelf }: Props) 
     <div>
       <div className="flex flex-wrap gap-2">
         {status !== "approved" && (
-          <button type="button" disabled={busy} onClick={() => run("approved")} className={`${button} border-pine bg-pine text-white`}>Aprobar</button>
+          <button type="button" disabled={busy} onClick={() => run("approved")} className={`${button} border-pine bg-pine text-white`}>{status === "suspended" ? "Reactivar" : "Aprobar"}</button>
         )}
         {status === "approved" && !isSelf && (
           <button type="button" disabled={busy} onClick={() => run("suspended", `¿Suspender a "${storeName}"? Sus prendas dejan de verse en la tienda.`)} className={`${button} border-[#a3261b] text-[#a3261b]`}>Suspender</button>

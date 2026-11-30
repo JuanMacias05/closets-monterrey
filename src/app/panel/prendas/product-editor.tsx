@@ -286,7 +286,7 @@ export function ProductEditor({ sellerId, product }: { sellerId: string; product
             </select>
           </div>
           <div>
-            <label htmlFor="product-condition" className={label}>Condición</label>
+            <label htmlFor="product-condition" className={label}>Estado</label>
             <select id="product-condition" value={condition} onChange={(event) => {
               const selected = PRODUCT_CONDITIONS.find((item) => item.value === event.target.value);
               if (selected) setCondition(selected.value);

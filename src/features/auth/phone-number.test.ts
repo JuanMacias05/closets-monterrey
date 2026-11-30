@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatNationalMX, nationalDigitsMX, normalizePhoneE164 } from "@/features/auth/phone-number";
+import { formatNationalMX, formatPhoneE164, nationalDigitsMX, normalizePhoneE164 } from "@/features/auth/phone-number";
 
 describe("normalizePhoneE164", () => {
   it("keeps a valid international number and removes display separators", () => {
@@ -38,4 +38,11 @@ describe("formatNationalMX", () => {
     ["8123", "81 23"],
     ["8123456789", "81 2345 6789"],
   ])("formats %s as %s", (input, expected) => expect(formatNationalMX(input)).toBe(expected));
+});
+
+describe("formatPhoneE164", () => {
+  it("spaces a Mexican number for reading and leaves anything else alone", () => {
+    expect(formatPhoneE164("+528112345678")).toBe("+52 81 1234 5678");
+    expect(formatPhoneE164("+15551234567")).toBe("+15551234567");
+  });
 });

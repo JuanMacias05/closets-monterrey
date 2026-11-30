@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { isKnownMunicipality } from "@/features/delivery/zone-rates";
 import type { DeliveryChoice } from "@/features/shop/checkout-steps";
 import { notifyCourierRequested, notifyNewReservation, notifySellerRated } from "@/features/push/notifications";
+import { normalizePhoneE164 } from "@/features/auth/phone-number";
 import { isValidFacebookUrl, normalizeFacebookUrl } from "@/features/shop/facebook-url";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -165,10 +166,15 @@ export async function cancelMyReservation(reservationId: string): Promise<Result
 }
 
 // Creates or updates the caller's buyer profile. Sellers who shop fill it in at checkout.
-export async function saveBuyerProfile(input: { fullName: string; facebookUrl: string }): Promise<Result> {
-  if (!input || typeof input.fullName !== "string" || typeof input.facebookUrl !== "string") {
+// `whatsapp` (10 digits) only from accounts that log in by email; an SMS account's WhatsApp is
+// its login phone and the database refuses to change it (20261129000300).
+export async function saveBuyerProfile(input: { fullName: string; facebookUrl: string; whatsapp?: string }): Promise<Result> {
+  if (!input || typeof input.fullName !== "string" || typeof input.facebookUrl !== "string"
+    || (input.whatsapp !== undefined && typeof input.whatsapp !== "string")) {
     return { ok: false, error: "Revisa tus datos." };
   }
+  const phoneE164 = input.whatsapp === undefined ? undefined : input.whatsapp.length === 10 ? normalizePhoneE164(input.whatsapp) : null;
+  if (phoneE164 === null) return { ok: false, error: "Escribe los 10 dígitos de tu WhatsApp, por ejemplo 81 2345 6789." };
   const fullName = input.fullName.trim();
   const facebookUrl = normalizeFacebookUrl(input.facebookUrl);
   if (fullName.length < 2 || fullName.length > 80) return { ok: false, error: "Escribe tu nombre (2 a 80 caracteres)." };
@@ -177,7 +183,7 @@ export async function saveBuyerProfile(input: { fullName: string; facebookUrl: s
   const context = await signedInClient();
   if (!context.ok) return context;
   const { error } = await context.supabase.from("buyer_profiles")
-    .upsert({ id: context.userId, full_name: fullName, facebook_url: facebookUrl }, { onConflict: "id" });
+    .upsert({ id: context.userId, full_name: fullName, facebook_url: facebookUrl, ...(phoneE164 ? { phone_e164: phoneE164 } : {}) }, { onConflict: "id" });
   if (error) return { ok: false, error: "No pudimos guardar tus datos." };
   revalidatePath("/cuenta");
   revalidatePath("/carrito");

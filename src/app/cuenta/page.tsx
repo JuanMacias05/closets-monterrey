@@ -31,6 +31,7 @@ import { deliveryFeeChange } from "@/features/shop/reservation-money";
 import { reservationNoticeMessage, whatsappLink } from "@/features/shop/whatsapp-message";
 import { proofReviewCutoff } from "@/features/support/support-contact";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { formatPhoneE164 } from "@/features/auth/phone-number";
 
 export const metadata = { title: "Mi cuenta | BZRS" };
 
@@ -61,7 +62,7 @@ export default async function AccountPage() {
 
   await supabase.rpc("release_expired_reservations");
   const [{ data: buyer }, { data: rows }] = await Promise.all([
-    supabase.from("buyer_profiles").select("full_name,facebook_url").eq("id", user.id).maybeSingle(),
+    supabase.from("buyer_profiles").select("full_name,facebook_url,phone_e164").eq("id", user.id).maybeSingle(),
     supabase.from("reservations")
       .select("id,status,items_total_mxn,deposit_percent,deposit_mxn,deposit_clabe,seller_whatsapp,expires_at,created_at,delivery_method,delivery_address,delivery_fee_mxn,delivery_status,point:delivery_points(name,municipality,days,starts_at,ends_at),courier_fee_payment,courier_whatsapp,buyer_municipality,courier_rating,seller_rating,courier:couriers(full_name),courier_id,courier_accepted_at,requests:courier_requests(id,status,requested_at,expires_at,resolved_at,rejection_reason,courier_id,courier:couriers(full_name)),seller:profiles!reservations_seller_id_fkey(id,store_name,home_delivery_enabled,home_delivery_origin,home_delivery_note),items:reservation_items(price_mxn,product:products(name,slug)),deposit_oxxo_card,proof_path,proof_method,proof_reference,proof_submitted_at,proof_rejected_at,proof_rejection_reason,proof_purged_at,delivery_fee_estimate_mxn,delivery_fee_adjusted_at")
       .eq("buyer_id", user.id)
@@ -108,7 +109,7 @@ export default async function AccountPage() {
           <Link href="/cuenta/mensajes" className="flex min-h-11 items-center text-pine underline underline-offset-4">Mensajes{unreadChats > 0 ? ` (${unreadChats})` : ""}</Link>
           <Link href="/recolectoras" className="flex min-h-11 items-center text-pine underline underline-offset-4">Recolección</Link>
         </nav>
-        <div className="mt-2"><NotificationsToggle /></div>
+        <div className="mt-2"><NotificationsToggle quiet /></div>
 
         {/* Courier answers arrive while she's away (no push yet for this list): one line per
             reservation that changed, linking to it. */}
@@ -158,8 +159,12 @@ export default async function AccountPage() {
                         : "La acuerdas con la tienda por WhatsApp"}
                     </p>
                     {!["expired", "cancelled", "no_show"].includes(reservation.status) && <TrackingSteps steps={trackingSteps(reservation)} current={trackingStep(reservation)} />}
-                    <p className="mt-2 text-sm text-stone-700">Total {formatPriceMXN(reservation.items_total_mxn)} · anticipo {reservation.deposit_percent} %: <strong className="text-stone-900">{formatPriceMXN(reservation.deposit_mxn)}</strong></p>
+                    <p className="mt-2 text-sm text-stone-700">Prendas {formatPriceMXN(reservation.items_total_mxn)} · anticipo {reservation.deposit_percent} %: <strong className="text-stone-900">{formatPriceMXN(reservation.deposit_mxn)}</strong></p>
                     {reservation.delivery_method === "home_delivery" && <HomeDeliveryFee reservation={reservation} />}
+                    {/* Same total the checkout showed: garments plus the courier's fee, however she pays it. */}
+                    {reservation.delivery_method === "courier" && reservation.delivery_fee_mxn > 0 && (
+                      <p className="mt-1 text-sm text-stone-700">Total con recolección: <strong className="text-stone-900">{formatPriceMXN(reservation.items_total_mxn + reservation.delivery_fee_mxn)}</strong></p>
+                    )}
 
                     {pending && !payable && (
                       <CourierWaitingBlock reservation={reservation} state={courierState} options={reservation.seller ? deliveryOptions.get(reservation.seller.id) ?? null : null} />
@@ -232,7 +237,7 @@ export default async function AccountPage() {
                       <p className="mt-3 text-sm text-stone-700">
                         La tienda confirmó tu anticipo. Acuerden la entrega en Mensajes; el resto se paga en la entrega.
                         {reservation.seller_whatsapp && <> También por <a href={`https://wa.me/${reservation.seller_whatsapp.replace("+", "")}`} className="text-pine underline underline-offset-4">WhatsApp</a>.</>}
-                        {reservation.delivery_method === "courier" && reservation.courier_whatsapp && <> Quien recolecta: <a href={`https://wa.me/${reservation.courier_whatsapp.replace("+", "")}`} className="text-pine underline underline-offset-4">WhatsApp {reservation.courier_whatsapp}</a>.</>}
+                        {reservation.delivery_method === "courier" && reservation.courier_whatsapp && <> Quien recolecta: <a href={`https://wa.me/${reservation.courier_whatsapp.replace("+", "")}`} className="text-pine underline underline-offset-4">WhatsApp {formatPhoneE164(reservation.courier_whatsapp)}</a>.</>}
                       </p>
                     )}
                     {(chats.get(reservation.id)?.order || chats.get(reservation.id)?.delivery) && (
@@ -251,8 +256,9 @@ export default async function AccountPage() {
 
         <section className="mt-12 border-t border-stone-200 pt-8" aria-labelledby="mis-datos">
           <h2 id="mis-datos" className="font-condensed text-2xl font-bold uppercase text-stone-900">Mis datos</h2>
-          <p className="mt-1 mb-4 text-sm text-stone-600">Las tiendas ven tu nombre, tu Facebook y tu celular solo cuando les apartas.</p>
-          <BuyerProfileForm fullName={buyer?.full_name ?? ""} facebookUrl={buyer?.facebook_url ?? ""} />
+          <p className="mt-1 mb-4 text-sm text-stone-600">Las tiendas ven tu nombre, tu Facebook y tu WhatsApp solo cuando les apartas.</p>
+          {/* An account that logs in by SMS keeps its WhatsApp = login phone (20261129000300). */}
+          <BuyerProfileForm fullName={buyer?.full_name ?? ""} facebookUrl={buyer?.facebook_url ?? ""} whatsappE164={buyer?.phone_e164 ?? ""} whatsappEditable={!user.phone} />
         </section>
 
         {buyer && (

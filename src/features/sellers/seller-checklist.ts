@@ -9,7 +9,7 @@ export type ChecklistStep = { id: "clabe" | "delivery" | "first-garment" | "shar
 export function sellerChecklist(input: ChecklistInput): { steps: ChecklistStep[]; allDone: boolean; clabeMissing: boolean } {
   const steps: ChecklistStep[] = [
     { id: "clabe", label: "Pon tu CLABE para recibir anticipos", hint: "Sin ella nadie puede apartarte prendas.", href: "/panel/tienda#store-clabe", done: input.hasClabe },
-    { id: "delivery", label: "Elige cómo entregas", hint: "Agrega tus puntos de entrega (lugar, días y horario) o desde qué municipio envías a domicilio.", href: "/panel/tienda", done: input.hasDelivery },
+    { id: "delivery", label: "Elige cómo entregas", hint: "Agrega tus puntos de entrega (lugar, días y horario) o desde qué municipio envías a domicilio.", href: "/panel/tienda#entregas", done: input.hasDelivery },
     { id: "first-garment", label: "Sube tu primera prenda", hint: "Fotos, talla y precio.", href: "/panel/prendas/nueva", done: input.productCount > 0 },
     { id: "share", label: "Comparte tu bazar", hint: "En tus grupos de Facebook o tu estado de WhatsApp.", href: "#compartir-tienda", done: input.sharedStore },
   ];

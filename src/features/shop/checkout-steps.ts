@@ -99,7 +99,7 @@ export function deliveryDraftError(options: SellerDeliveryOptions, draft: Delive
   } else if (draft.choice === "home") {
     if (!draft.municipality) return "Elige tu municipio para calcular el envío.";
     if (homeFeeFor(options, draft.municipality) === null) return `Todavía no hay tarifa de envío a ${draft.municipality}. Elige otra forma de entrega.`;
-  } else if (draft.choice === "arranged" && !offersOnlyArranged(options)) {
+  } else if (!draft.choice || (draft.choice === "arranged" && !offersOnlyArranged(options))) {
     return "Elige cómo quieres recibir tus prendas.";
   }
   if (needsAddress && draft.address.trim().length < 10) return "Escribe tu dirección completa (calle, número, colonia y municipio).";

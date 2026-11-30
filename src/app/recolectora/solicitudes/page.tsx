@@ -64,7 +64,7 @@ export default async function CourierRequestsPage() {
                 <p className="text-sm text-stone-700">
                   <strong>Tu tarifa:</strong> {formatPriceMXN(row.fee_mxn)} · {row.fee_payment === "with_deposit" ? "te la paga la tienda (va en el anticipo)" : "te la paga tu cliente al recibir"}
                 </p>
-                <p className="mt-1 text-xs text-stone-600">Responde antes de {timeFormat.format(new Date(row.expires_at))}.</p>
+                <p className="mt-1 text-xs text-stone-600">Responde antes de: {timeFormat.format(new Date(row.expires_at))}</p>
                 <div className="mt-4"><CourierRequestActions requestId={row.request_id} storeName={row.store_name} /></div>
               </li>
             );

@@ -3,6 +3,7 @@ import { TrustOverrideSelect } from "@/app/panel/admin/clientas/trust-override-s
 import { TRUST_LABELS, TRUST_STYLES } from "@/features/shop/reservation-labels";
 import { isAdminUser } from "@/features/viewer/is-admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { formatPhoneE164 } from "@/features/auth/phone-number";
 
 export const metadata = { title: "Clientes | BZRS" };
 
@@ -44,7 +45,7 @@ export default async function AdminBuyersPage() {
                   </p>
                   <p className="mt-1 flex flex-wrap gap-x-4 text-sm">
                     <a href={buyer.facebook_url} target="_blank" rel="noopener noreferrer" className="text-pine underline underline-offset-4">Facebook</a>
-                    {buyer.phone_e164 && <span className="text-stone-600">{buyer.phone_e164}</span>}
+                    {buyer.phone_e164 && <span className="text-stone-600">{formatPhoneE164(buyer.phone_e164)}</span>}
                   </p>
                 </div>
                 <TrustOverrideSelect buyerId={buyer.id} buyerName={buyer.full_name} value={buyer.trust_override} />

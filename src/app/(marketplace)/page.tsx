@@ -45,7 +45,8 @@ export default async function HomePage({
   return (
     <>
     <StoreHeader activeAudience={filters.audience} />
-    <main className="mx-auto min-h-screen w-full max-w-[1600px] px-4 pb-12 sm:px-8 lg:px-12">
+    {/* Extra bottom room below xl: the floating "Recolección" button must not sit on the last row. */}
+    <main className="mx-auto min-h-screen w-full max-w-[1600px] px-4 pb-24 sm:px-8 lg:px-12 xl:pb-12">
       {/* Kept short on purpose: on a 1366×768 laptop the first row of garments has to show
           without scrolling. Sections and their categories live in the top menu (Mujer/Hombre);
           repeating them here as a second row only pushed the garments down. */}
@@ -86,9 +87,10 @@ export default async function HomePage({
         )}
       </div>
       {couriers.length > 0 && (
-        <Link href="/recolectoras" className="fixed bottom-4 right-4 z-30 flex min-h-12 items-center gap-2 rounded-full bg-pine px-5 font-condensed text-base font-bold uppercase text-white shadow-lg xl:hidden">
+        // Icon only on a phone, where the label covered half a card; the word comes back from sm.
+        <Link href="/recolectoras" aria-label="Recolección" className="fixed bottom-4 right-4 z-30 flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-pine px-3.5 font-condensed text-base font-bold uppercase text-white shadow-lg sm:px-5 xl:hidden">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7" /><circle cx="7" cy="18" r="1.5" /><circle cx="17" cy="18" r="1.5" /></svg>
-          Recolección
+          <span className="hidden sm:inline">Recolección</span>
         </Link>
       )}
 

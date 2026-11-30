@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { StoreHeader } from "@/components/store/store-header";
 import { getViewer } from "@/features/viewer/get-viewer";
+import { SUPPORT_CONTACT } from "@/features/support/support-contact";
 
 // The panel keeps the store's look (accounts and menu proposal, approved 2026-11-21): the store
 // header with its green "PANEL ▾" bar is the navigation, so there is no separate panel frame or
@@ -21,7 +22,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
         {allowed ? children : seller === "pending" ? (
           <PanelAccessState title="Tu cuenta está en revisión." message="Te avisaremos cuando la administración apruebe tu bazar. Mientras tanto puedes comprar como siempre." />
         ) : seller === "suspended" ? (
-          <PanelAccessState title="Tu cuenta está suspendida." message="Comunícate con la administración si necesitas ayuda." />
+          <PanelAccessState title="Tu cuenta está suspendida." message={`Si necesitas ayuda, escríbenos a ${SUPPORT_CONTACT.email}.`} />
         ) : (
           <PanelAccessState title="No tienes acceso al panel." message="Para vender, pídelo desde Mi cuenta › Quiero vender." />
         )}

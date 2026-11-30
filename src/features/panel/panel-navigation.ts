@@ -5,6 +5,7 @@
 //
 // IMPORTANT: these lists only decide which links to draw. Every page re-checks access on the
 // server, and the database checks it again.
+import { SUPPORT_CONTACT } from "@/features/support/support-contact";
 
 export type ActivityStatus = "pending" | "approved" | "suspended";
 
@@ -70,9 +71,9 @@ export const ADMIN_NAV_GROUP: PanelNavGroup = {
 };
 
 export const SELLER_PENDING_NOTE = "Tu bazar está en revisión. Te avisamos en cuanto la administración lo apruebe.";
-export const SELLER_SUSPENDED_NOTE = "Tu bazar está suspendido. Comunícate con la administración si necesitas ayuda.";
+export const SELLER_SUSPENDED_NOTE = `Tu bazar está suspendido. Si necesitas ayuda, escríbenos a ${SUPPORT_CONTACT.email}.`;
 export const COURIER_PENDING_NOTE = "Falta tu verificación: la administración te cita para revisar tu identificación.";
-export const COURIER_SUSPENDED_NOTE = "Tu cuenta para entregar está suspendida. Comunícate con la administración.";
+export const COURIER_SUSPENDED_NOTE = `Tu cuenta para entregar está suspendida. Si necesitas ayuda, escríbenos a ${SUPPORT_CONTACT.email}.`;
 
 // A courier's sections. "Solicitudes" carries the count of requests waiting for her answer:
 // each one expires in 2 hours, so it is the thing she must not miss. Her chats are in Mi cuenta.

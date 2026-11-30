@@ -29,14 +29,14 @@ export default function DataDeletionPage() {
 
       <LegalSection title="Qué borramos">
         <ul className="list-disc space-y-2 pl-5">
-          <li>Tu cuenta, tu correo y tu número de celular.</li>
+          <li>Tu cuenta, tu correo y tu WhatsApp.</li>
           <li>Tu nombre, tu link de Facebook, tus favoritos, tu carrito y tus direcciones.</li>
           <li>Si vendes: tu tienda, tus prendas y sus fotos, tu WhatsApp y tu CLABE.</li>
           <li>Si entregas pedidos: tu perfil y tu ruta.</li>
           <li>Si entraste con Facebook: lo que recibimos de Facebook (nombre, foto y correo).</li>
         </ul>
         <p>
-          Lo único que se queda es el registro de que hubo una venta (prenda, monto y fecha), sin tu nombre, correo, celular ni dirección,
+          Lo único que se queda es el registro de que hubo una venta (prenda, monto y fecha), sin tu nombre, correo, WhatsApp ni dirección,
           para que la tienda y quien recolecta conserven su historial.
         </p>
       </LegalSection>

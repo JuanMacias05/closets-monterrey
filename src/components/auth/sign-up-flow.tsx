@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { EmailLoginForm } from "@/components/auth/email-login-form";
 import { PhoneLoginForm } from "@/components/auth/phone-login-form";
@@ -62,6 +63,13 @@ export function SignUpFlow({ nextPath }: { nextPath?: string }) {
             {method === "email" ? "Registrarme con mi celular (SMS)" : "Registrarme con mi correo"}
           </button>
         )}
+        {/* Only before the code: in step 2 she already has a session, so "log in" makes no sense. */}
+        <p className="mt-5 text-center text-xs leading-5 text-stone-500">
+          Al crear tu cuenta aceptas el <Link href="/privacidad" className="underline underline-offset-4">Aviso de privacidad</Link>.
+        </p>
+        <p className="mt-5 border-t border-stone-100 pt-5 text-center text-sm leading-5 text-stone-600">
+          ¿Ya tienes cuenta? <Link href={nextPath ? `/login?next=${encodeURIComponent(nextPath)}` : "/login"} className="font-medium text-pine underline underline-offset-4">Iniciar sesión</Link>
+        </p>
       </>
     );
   }

@@ -6,6 +6,7 @@ import { arrivalLabel } from "@/features/accounts/people";
 import { formatPriceMXN } from "@/features/products/format-price";
 import { isAdminUser } from "@/features/viewer/is-admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { formatPhoneE164 } from "@/features/auth/phone-number";
 
 export const metadata = { title: "Recolección | BZRS" };
 
@@ -47,7 +48,7 @@ export default async function AdminCouriersPage() {
                   <span className="font-medium text-stone-900">{courier.full_name}</span>
                   <span className={`px-2 py-0.5 font-condensed text-xs font-bold uppercase ${courier.status === "approved" ? "bg-pine text-white" : courier.status === "pending" ? "border border-amber-700 text-amber-800" : "border border-[#a3261b] text-[#a3261b]"}`}>{statusLabels[courier.status] ?? courier.status}</span>
                 </p>
-                <p className="mt-1 text-sm text-stone-600">{phoneById.get(courier.id) ?? "Sin celular"} · {(courier.municipalities ?? []).join(", ") || "sin municipios"} · {formatPriceMXN(courier.fee_mxn)} · {arrivalLabel(courier.added_by)}</p>
+                <p className="mt-1 text-sm text-stone-600">{phoneById.get(courier.id) ? formatPhoneE164(phoneById.get(courier.id)!) : "Sin WhatsApp"} · {(courier.municipalities ?? []).join(", ") || "sin municipios"} · {formatPriceMXN(courier.fee_mxn)} · {arrivalLabel(courier.added_by)}</p>
               </div>
               <div className="flex flex-wrap items-start gap-2">
                 <CourierStatusActions courierId={courier.id} name={courier.full_name} status={courier.status} />

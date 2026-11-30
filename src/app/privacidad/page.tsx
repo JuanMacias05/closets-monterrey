@@ -42,8 +42,8 @@ export default function PrivacyPage() {
 
       <LegalSection title="Quién más los ve">
         <ul className="list-disc space-y-2 pl-5">
-          <li><strong>Cuando apartas una prenda,</strong> la vendedora ve tu nombre, tu link de Facebook, tu celular y tu indicador de confianza. Tú ves su WhatsApp, su CLABE y, si la dio, su tarjeta para OXXO. La foto de tu comprobante solo la ven tú, esa vendedora y la administración de BZRS Monterrey, y se borra si borras tu cuenta.</li>
-          <li><strong>Si eliges recolectora,</strong> ella ve tu nombre, tu dirección, tu municipio y tu celular para entregarte.</li>
+          <li><strong>Cuando apartas una prenda,</strong> la vendedora ve tu nombre, tu link de Facebook, tu WhatsApp y tu indicador de confianza. Tú ves su WhatsApp, su CLABE y, si la dio, su tarjeta para OXXO. La foto de tu comprobante solo la ven tú, esa vendedora y la administración de BZRS Monterrey, y se borra si borras tu cuenta.</li>
+          <li><strong>Si eliges recolectora,</strong> ella ve tu nombre, tu dirección, tu municipio y tu WhatsApp para entregarte.</li>
           <li><strong>Lo que es público:</strong> el nombre y la foto de cada tienda, sus prendas, y el nombre, municipios y tarifa de las recolectoras verificadas.</li>
         </ul>
         <p>

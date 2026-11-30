@@ -66,7 +66,7 @@ export function DeliverySettingsForm(props: DeliverySettingsProps) {
   // Points save on their own (Agregar / Quitar), so they sit outside the home-delivery form:
   // a form inside a form is invalid HTML, and "Guardar entregas" would look like it saved them.
   return (
-    <section aria-labelledby="delivery-settings-title" className="space-y-5 border border-stone-200 bg-white p-5">
+    <section id="entregas" aria-labelledby="delivery-settings-title" className="scroll-mt-40 space-y-5 border border-stone-200 bg-white p-5">
       <div>
         <h2 id="delivery-settings-title" className="font-condensed text-xl font-bold uppercase text-stone-900">Dónde entregas</h2>
         <p className="mt-1 text-sm text-stone-600">Aplica a todas tus prendas. Si no agregas puntos ni envío a domicilio, tu clientela acuerda la entrega contigo por WhatsApp.</p>

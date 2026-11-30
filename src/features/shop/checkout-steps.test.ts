@@ -42,6 +42,9 @@ describe("deliveryDraftError", () => {
   it("lets a fixed point through", () => {
     expect(deliveryDraftError(options, base)).toBeNull();
   });
+  it("asks her to pick something when nothing is chosen yet (changing delivery on /cuenta)", () => {
+    expect(deliveryDraftError(options, { ...base, choice: "" })).toBe("Elige cómo quieres recibir tus prendas.");
+  });
   it("asks for municipality, a courier and an address in order", () => {
     const courier = { ...base, wantsCourier: true };
     expect(deliveryDraftError(options, courier)).toMatch(/Elige tu municipio/);

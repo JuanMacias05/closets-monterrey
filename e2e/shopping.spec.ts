@@ -96,7 +96,7 @@ test("a shopper saves a favorite, reserves from her cart and the seller complete
   // Renata's own point (seed): where, municipality, days and hours.
   await expect(page.getByText("Entrega: Punto de entrega · Estación Padre Mier (Monterrey) · Lun, Mié y Vie, 4:00 p. m. a 7:00 p. m.")).toBeVisible();
   await page.getByRole("button", { name: /Apartar · anticipo \$84\.00 MXN/ }).click();
-  await expect(page).toHaveURL(/\/cuenta/);
+  await expect(page).toHaveURL(/\/cuenta/, { timeout: SERVER_ACTION_TIMEOUT });
   await expect(page.getByText("Esperando anticipo")).toBeVisible();
   await expect(page.getByText("000000000000000000")).toBeVisible();
   await expect(page.getByText(/Punto de entrega · Estación Padre Mier \(Monterrey\) · Lun, Mié y Vie/)).toBeVisible();
@@ -124,7 +124,7 @@ test("a shopper saves a favorite, reserves from her cart and the seller complete
   const card = seller.getByRole("listitem").filter({ hasText: "Compradora Prueba" }).first();
   await expect(card.getByText("Sin historial")).toBeVisible();
   // She signed up by email; the WhatsApp she typed is how the seller reaches her.
-  await expect(card.getByRole("link", { name: "WhatsApp +528100000008" })).toHaveAttribute("href", "https://wa.me/528100000008");
+  await expect(card.getByRole("link", { name: "WhatsApp +52 81 0000 0008" })).toHaveAttribute("href", "https://wa.me/528100000008");
   await expect(card.getByText("Revisar comprobante", { exact: true })).toBeVisible();
   await expect(card.getByText("Pagó en efectivo en OXXO")).toBeVisible();
   await expect(card.getByText("4718203")).toBeVisible();

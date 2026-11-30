@@ -11,7 +11,9 @@ const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "";
 // "Avisos en este celular": turns web push on or off for this browser. It degrades instead of
 // failing: no keys configured or a browser without push -> nothing is drawn; permission
 // blocked -> it says how to unblock. Everything still shows in the app (badges, /cuenta).
-export function NotificationsToggle({ compact = false }: { compact?: boolean }) {
+// `quiet`: on a page that isn't about notices (/cuenta) an unsupported browser shows nothing,
+// instead of a technical note above her purchases.
+export function NotificationsToggle({ compact = false, quiet = false }: { compact?: boolean; quiet?: boolean }) {
   const [state, setState] = useState<State>("loading");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -87,7 +89,7 @@ export function NotificationsToggle({ compact = false }: { compact?: boolean }) 
 
   if (state === "loading") return null;
   // In a menu there is nothing to offer; on the Avisos page she should know why.
-  if (state === "unsupported") return compact ? null : <p className="text-sm text-stone-600">Este navegador no puede recibir avisos, o todavía no están configurados en la tienda.</p>;
+  if (state === "unsupported") return compact || quiet ? null : <p className="text-sm text-stone-600">Este navegador no puede recibir avisos, o todavía no están configurados en la tienda.</p>;
 
   const text = compact ? "text-xs" : "text-sm";
   return (

@@ -70,7 +70,7 @@ export default async function CartPage() {
               <section className="mt-8 border border-amber-700 bg-amber-50 p-5">
                 <h2 className="font-condensed text-lg font-bold uppercase text-stone-900">Antes de apartar</h2>
                 <p className="mt-1 mb-4 text-sm text-stone-700">Las tiendas necesitan saber quién aparta. Completa tu nombre y tu perfil de Facebook.</p>
-                <BuyerProfileForm submitLabel="Guardar mis datos" />
+                <BuyerProfileForm submitLabel="Guardar mis datos" whatsappEditable={!user.phone} />
               </section>
             )}
 

@@ -3,7 +3,8 @@
 // these in when the business has its own number or email and the help forms show them too.
 export const SUPPORT_CONTACT: { whatsappE164: string | null; email: string | null } = {
   whatsappE164: null,
-  email: null,
+  // The owner's email, the same one the privacy notice gives (legal-contact.ts).
+  email: "juanmacias811028@gmail.com",
 };
 
 export const SUPPORT_REASON_LABELS: Record<string, string> = {

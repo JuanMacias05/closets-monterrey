@@ -56,7 +56,7 @@ export function DeleteAccountButton() {
     <div role="group" aria-labelledby="delete-account-title" className="border border-red-800 bg-white p-5">
       <p id="delete-account-title" className="font-medium text-stone-900">¿Borrar tu cuenta para siempre?</p>
       <p className="mt-2 text-sm leading-6 text-stone-700">
-        Se borran tu nombre, tu correo, tu link de Facebook, tu celular, tus favoritos, tu carrito y tus comprobantes de pago. Las tiendas conservan que hubo una venta, pero ya no quién la hizo ni dónde se entregó. No se puede deshacer.
+        Se borran tu nombre, tu correo, tu link de Facebook, tu WhatsApp, tus favoritos, tu carrito y tus comprobantes de pago. Las tiendas conservan que hubo una venta, pero ya no quién la hizo ni dónde se entregó. No se puede deshacer.
       </p>
       {error && (
         <p role="alert" className="mt-3 text-sm text-red-700">

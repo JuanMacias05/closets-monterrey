@@ -327,5 +327,5 @@ on conflict do nothing;
 update public.couriers
 set status = 'approved', municipalities = array['Monterrey', 'San Nicolás de los Garza'],
     pickup_municipalities = array['Monterrey'],
-    days = array[2, 5]::smallint[], time_window = '5:00 a 9:00 PM', fee_mxn = 4500
+    days = array[2, 5]::smallint[], time_window = '5:00 p. m. a 9:00 p. m.', fee_mxn = 4500
 where id = '10000000-0000-4000-8000-000000000006';

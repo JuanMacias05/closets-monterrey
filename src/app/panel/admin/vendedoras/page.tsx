@@ -5,6 +5,7 @@ import { AddPersonForm } from "@/components/accounts/add-person-form";
 import { arrivalLabel } from "@/features/accounts/people";
 import { isAdminUser } from "@/features/viewer/is-admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { formatPhoneE164 } from "@/features/auth/phone-number";
 
 const statusLabels: Record<string, string> = { pending: "En revisión", approved: "Bazar aprobado", suspended: "Cuenta suspendida" };
 const statusStyles: Record<string, string> = {
@@ -71,7 +72,7 @@ export default async function AdminAccountsPage() {
                   {account.id === user.id && <span className="text-xs text-stone-500">(tú)</span>}
                 </p>
                 <p className="mt-1 text-sm text-stone-600">
-                  {account.phone ?? "Sin celular"} · desde {new Date(account.created_at).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" })} · {arrivalLabel(account.added_by)}
+                  {account.phone ? formatPhoneE164(account.phone) : "Sin WhatsApp"} · desde {new Date(account.created_at).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" })} · {arrivalLabel(account.added_by)}
                 </p>
               </div>
               <div className="flex flex-wrap items-start gap-2">

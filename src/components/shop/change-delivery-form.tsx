@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { CheckoutSummary } from "@/components/shop/checkout-summary";
 import { DeliveryStep } from "@/components/shop/delivery-step";
 import { changeReservationDelivery } from "@/features/shop/actions";
-import { couriersFor, deliveryDraftError, draftToChoice, initialDeliveryDraft, summarizeDraft, type SellerDeliveryOptions } from "@/features/shop/checkout-steps";
+import { couriersFor, deliveryDraftError, draftToChoice, initialDeliveryDraft, offersOnlyArranged, summarizeDraft, type SellerDeliveryOptions } from "@/features/shop/checkout-steps";
 import { checkoutQuote } from "@/features/shop/reservation-money";
 
 // On /cuenta: choose again after a courier said no or didn't answer, or change course while still
@@ -27,6 +27,9 @@ export function ChangeDeliveryForm({ reservationId, options, itemsTotalMxn, depo
   const [open, setOpen] = useState(startOpen);
   const [draft, setDraft] = useState(() => ({
     ...initialDeliveryDraft(options),
+    // Nothing pre-picked: she is changing what she already chose, so an untouched "Guardar
+    // entrega" must not quietly switch her to the first point (UI review, 2026-11-29).
+    choice: offersOnlyArranged(options) ? "arranged" : "",
     wantsCourier: allowCourier && couriersFor(options, municipality, excludedCourierIds).length > 0,
     municipality,
     address,

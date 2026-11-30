@@ -13,6 +13,7 @@ import { RESERVATION_STATUS_LABELS, TRUST_LABELS, TRUST_STYLES } from "@/feature
 import { deliveryFeeChange, deliveryGroup, sellerBalanceAtDelivery } from "@/features/shop/reservation-money";
 import { proofReviewCutoff } from "@/features/support/support-contact";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { formatPhoneE164 } from "@/features/auth/phone-number";
 
 export const metadata = { title: "Apartados | BZRS" };
 
@@ -101,7 +102,7 @@ export default async function SellerReservationsPage({ searchParams }: { searchP
         {buyer && (
           <p className="mt-1 flex flex-wrap gap-x-4 text-sm">
             <a href={buyer.facebook_url} target="_blank" rel="noopener noreferrer" className="text-pine underline underline-offset-4">Ver su Facebook</a>
-            {buyer.phone_e164 && <a href={`https://wa.me/${buyer.phone_e164.replace("+", "")}`} className="text-pine underline underline-offset-4">WhatsApp {buyer.phone_e164}</a>}
+            {buyer.phone_e164 && <a href={`https://wa.me/${buyer.phone_e164.replace("+", "")}`} className="text-pine underline underline-offset-4">WhatsApp {formatPhoneE164(buyer.phone_e164)}</a>}
           </p>
         )}
         <ul className="mt-3 text-sm text-stone-700">
@@ -109,7 +110,7 @@ export default async function SellerReservationsPage({ searchParams }: { searchP
             <li key={index}>{item.product?.name ?? "Prenda"} · {formatPriceMXN(item.price_mxn)}</li>
           ))}
         </ul>
-        <p className="mt-2 text-sm text-stone-700">Total {formatPriceMXN(reservation.items_total_mxn)} · anticipo {reservation.deposit_percent} %: <strong className="text-stone-900">{formatPriceMXN(reservation.deposit_mxn)}</strong></p>
+        <p className="mt-2 text-sm text-stone-700">Prendas {formatPriceMXN(reservation.items_total_mxn)} · anticipo {reservation.deposit_percent} %: <strong className="text-stone-900">{formatPriceMXN(reservation.deposit_mxn)}</strong></p>
         {OPEN.includes(reservation.status) && (
           <p className="mt-1 text-sm text-stone-700">Cobras en la entrega: <strong className="text-stone-900" data-testid="seller-balance">{formatPriceMXN(sellerBalanceAtDelivery(reservation))}</strong></p>
         )}

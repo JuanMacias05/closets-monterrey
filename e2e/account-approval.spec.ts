@@ -71,7 +71,7 @@ test("she signs up to sell and deliver, waits for review, and gets both columns 
   await expect(row.getByText("En revisión")).toBeVisible();
   await expect(row.getByText("Registro: por su cuenta")).toBeVisible();
   // The WhatsApp she typed at sign-up reaches her store's private settings.
-  await expect(row.getByText(/\+528100000009/)).toBeVisible();
+  await expect(row.getByText("+52 81 0000 0009")).toBeVisible();
   await expect(row.getByText("También entrega")).toBeVisible();
   await row.getByRole("button", { name: "Aprobar" }).click();
   await expect(row.getByText("Bazar aprobado")).toBeVisible();
@@ -104,7 +104,7 @@ test("an admin adds a courier by email, who logs in already verified and sees on
   const row = admin.getByRole("listitem").filter({ hasText: "Repartidora Agregada" });
   await expect(row.getByText("Identidad verificada")).toBeVisible();
   await expect(row.getByText("Registro: lo hizo un admin")).toBeVisible();
-  await expect(row.getByText(/\+528100000010/)).toBeVisible();
+  await expect(row.getByText("+52 81 0000 0010")).toBeVisible();
 
   // She logs in with her email: verified, only "Tus entregas".
   await loginWithEmail(page, ADDED_COURIER_EMAIL, /\/recolectora$/);

@@ -16,3 +16,10 @@ export function nationalDigitsMX(value: string) {
 export function formatNationalMX(digits: string) {
   return [digits.slice(0, 2), digits.slice(2, 6), digits.slice(6, 10)].filter(Boolean).join(" ");
 }
+
+// "+528112345678" → "+52 81 1234 5678" for reading on screen (links keep the raw E.164). Any
+// other country or length is shown as it is.
+export function formatPhoneE164(value: string) {
+  const match = value.match(/^\+52(\d{10})$/);
+  return match ? `+52 ${formatNationalMX(match[1]!)}` : value;
+}

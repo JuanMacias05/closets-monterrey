@@ -38,11 +38,12 @@ test("seller creates, manages photos, sells, restores and deletes her product", 
   await page.getByLabel("Para").selectOption("women");
   await expect(category.locator("option:checked")).toHaveText("Blusas y tops");
   await page.getByLabel("Talla").selectOption("M");
-  await page.getByLabel("Condición").selectOption("like_new");
+  await page.getByLabel("Estado", { exact: true }).selectOption("like_new");
   await page.getByLabel("Precio (MXN)").fill("350.00");
   // No photos picked: the button says so, and the garment is saved as a draft.
   await page.getByRole("button", { name: "Guardar como borrador" }).click();
-  await expect(page).toHaveURL(/\/panel\/prendas\/[0-9a-f-]+$/);
+  // A server action plus the first compile of the edit page on a cold dev server.
+  await expect(page).toHaveURL(/\/panel\/prendas\/[0-9a-f-]+$/, { timeout: 20_000 });
   await expect(page.getByRole("heading", { name: "Fotos" })).toBeVisible();
   // No photo yet: the garment is a draft and stays out of the catalog.
   await expect(page.getByText("Borrador: tu prenda se publica en cuanto le subas al menos una foto.")).toBeVisible();

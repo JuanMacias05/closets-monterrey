@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { MunicipalitySelect } from "@/components/shop/municipality-select";
-import { WEEKDAYS_SHORT } from "@/features/couriers/constants";
+import { formatPointDays } from "@/features/delivery/delivery-point";
 import { formatPriceMXN } from "@/features/products/format-price";
 import { couriersFor, homeFeeFor, offersOnlyArranged, type CourierOption, type DeliveryDraft, type SellerDeliveryOptions } from "@/features/shop/checkout-steps";
 
@@ -149,7 +149,7 @@ function CourierPicker({ idPrefix, options, draft, set, excludedCourierIds }: {
 // One courier as a selectable card: what a buyer compares (verified, fee, rating, where she
 // collects, which days).
 function CourierChoice({ name, courier, checked, onPick }: { name: string; courier: CourierOption; checked: boolean; onPick: () => void }) {
-  const days = courier.days.map((day) => WEEKDAYS_SHORT[day]).join(", ");
+  const days = courier.days.length ? formatPointDays(courier.days) : "";
   return (
     <label className="flex h-full cursor-pointer gap-3 border border-stone-300 bg-white p-3 text-sm text-stone-700 transition-colors hover:border-stone-500 has-[:checked]:border-2 has-[:checked]:border-pine has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-pine motion-reduce:transition-none">
       <input type="radio" name={name} value={courier.id} checked={checked} onChange={onPick} className="mt-1 size-4 shrink-0 accent-pine" />

@@ -1,4 +1,4 @@
-import { WEEKDAYS_SHORT } from "@/features/couriers/constants";
+import { formatPointDays } from "@/features/delivery/delivery-point";
 import type { CourierCard as CourierCardData } from "@/features/couriers/directory";
 import { formatPriceMXN } from "@/features/products/format-price";
 
@@ -16,7 +16,7 @@ export function CourierCard({ courier, compact = false }: { courier: CourierCard
       <p className="mt-2 text-sm text-stone-700"><strong>Recoge en:</strong> {courier.pickupMunicipalities.join(", ") || "—"}</p>
       <p className="text-sm text-stone-700"><strong>Entrega en:</strong> {courier.municipalities.join(", ") || "—"}</p>
       {!compact && (
-        <p className="text-sm text-stone-700"><strong>Días:</strong> {courier.days.map((day) => WEEKDAYS_SHORT[day]).join(", ") || "—"}{courier.timeWindow ? ` · ${courier.timeWindow}` : ""}</p>
+        <p className="text-sm text-stone-700"><strong>Días:</strong> {courier.days.length ? formatPointDays(courier.days) : "—"}{courier.timeWindow ? ` · ${courier.timeWindow}` : ""}</p>
       )}
       <p className="mt-2 font-semibold text-stone-900">{formatPriceMXN(courier.feeMxn)} por entrega</p>
     </article>
