@@ -17,7 +17,7 @@ export type ProductAudience = (typeof PRODUCT_AUDIENCES)[number]["value"];
 // The storefront only offers the two sections; unisex garments show up in both.
 export type CatalogAudience = Exclude<ProductAudience, "unisex">;
 
-export const PRODUCT_SIZES = ["XS", "S", "M", "L", "XL", "24", "25", "26", "27", "28", "Única"] as const;
+export const PRODUCT_SIZES = ["XXS", "XS", "S", "M", "L", "XL", "24", "25", "26", "27", "28", "Única"] as const;
 
 export const PRODUCT_CONDITIONS = [
   { value: "new", label: "Nuevo" },

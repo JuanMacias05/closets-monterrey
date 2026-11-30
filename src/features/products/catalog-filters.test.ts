@@ -132,6 +132,12 @@ describe("audience-aware category labels", () => {
   });
 });
 
+describe("size filter", () => {
+  it("accepts XXS like the other sizes", () => {
+    expect(parseCatalogFilters({ size: "XXS" }).size).toBe("XXS");
+  });
+});
+
 describe("delivery filter", () => {
   it("accepts a municipality or home delivery and keeps it in shareable URLs", () => {
     expect(parseCatalogFilters({ entrega: "San Nicolás de los Garza" }).delivery).toBe("San Nicolás de los Garza");
